@@ -1,0 +1,208 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    // --- Validation Blueprints ---
+    function isValidDailyPlan(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'date', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'date', 'generalNote', 'homeworkNote',
+          'parentNote', 'lessonNotesJson', 'completedSlotsJson', 'tasksJson',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid
+        && isValidDateStr(data.date)
+        && (!('generalNote' in data) || (data.generalNote is string && data.generalNote.size() <= 4000))
+        && (!('homeworkNote' in data) || (data.homeworkNote is string && data.homeworkNote.size() <= 2000))
+        && (!('parentNote' in data) || (data.parentNote is string && data.parentNote.size() <= 2000))
+        && (!('lessonNotesJson' in data) || (data.lessonNotesJson is string && data.lessonNotesJson.size() <= 12000))
+        && (!('completedSlotsJson' in data) || (data.completedSlotsJson is string && data.completedSlotsJson.size() <= 1000))
+        && (!('tasksJson' in data) || (data.tasksJson is string && data.tasksJson.size() <= 8000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTopicGame(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'subject', 'topic', 'gameType', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'subject', 'topic', 'weekNumber',
+          'gameType', 'durationMinutes', 'materials', 'rules',
+          'externalUrl', 'favorite', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 60
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 200
+        && data.gameType in ['sinif_ici', 'akilli_tahta', 'kart_eslestirme', 'dijital_baglanti']
+        && (!('weekNumber' in data) || (data.weekNumber is number && data.weekNumber >= 1 && data.weekNumber <= 37))
+        && (!('durationMinutes' in data) || (data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 180))
+        && (!('materials' in data) || (data.materials is string && data.materials.size() <= 500))
+        && (!('rules' in data) || (data.rules is string && data.rules.size() <= 3000))
+        && (!('externalUrl' in data) || (data.externalUrl is string && data.externalUrl.size() <= 500))
+        && (!('favorite' in data) || (data.favorite is bool))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'studentNo', 'fullName', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'studentNo', 'fullName', 'active', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid
+        && data.studentNo is number && data.studentNo >= 1 && data.studentNo <= 9999
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudentPerformance(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'studentId', 'date', 'subject', 'attendance', 'score', 'homework', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'studentId', 'date', 'subject',
+          'attendance', 'score', 'homework', 'behaviorTag', 'note',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid
+        && isValidId(data.studentId)
+        && isValidDateStr(data.date)
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 60
+        && data.attendance in ['geldi', 'gec', 'yok']
+        && data.score is number && data.score >= 1 && data.score <= 5
+        && data.homework in ['tam', 'eksik', 'yok']
+        && (!('behaviorTag' in data) || (data.behaviorTag is string && data.behaviorTag.size() <= 80))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /dailyPlans/{planId} {
+      allow get: if isSignedIn() && isValidId(planId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(planId)
+        && isValidDailyPlan(incoming())
+        && incoming().id == planId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(planId)
+        && isValidDailyPlan(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().date == existing().date
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'generalNote', 'homeworkNote', 'parentNote',
+          'lessonNotesJson', 'completedSlotsJson', 'tasksJson', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidId(planId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /topicGames/{gameId} {
+      allow get: if isSignedIn() && isValidId(gameId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(gameId)
+        && isValidTopicGame(incoming())
+        && incoming().id == gameId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(gameId)
+        && isValidTopicGame(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'subject', 'topic', 'weekNumber', 'gameType',
+            'durationMinutes', 'materials', 'rules', 'externalUrl', 'favorite', 'updatedAt'
+          ])
+        );
+      allow delete: if isSignedIn() && isValidId(gameId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /students/{studentId} {
+      allow get: if isSignedIn() && isValidId(studentId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(studentId)
+        && isValidStudent(incoming())
+        && incoming().id == studentId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(studentId)
+        && isValidStudent(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['studentNo', 'fullName', 'active', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(studentId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /performances/{perfId} {
+      allow get: if isSignedIn() && isValidId(perfId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(perfId)
+        && isValidStudentPerformance(incoming())
+        && incoming().id == perfId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/students/$(incoming().studentId))
+        && getAfter(/databases/$(database)/documents/students/$(incoming().studentId)).data.ownerId == request.auth.uid;
+      allow update: if isSignedIn()
+        && isValidId(perfId)
+        && isValidStudentPerformance(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().studentId == existing().studentId
+        && incoming().date == existing().date
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'subject', 'attendance', 'score', 'homework', 'behaviorTag', 'note', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidId(perfId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

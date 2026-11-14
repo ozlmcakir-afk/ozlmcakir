@@ -1,0 +1,247 @@
+{
+  "entities": {
+    "DailyPlan": {
+      "title": "DailyPlan",
+      "description": "Bir tarihe ait günlük öğretmen ajandası planı, ders işleniş notları, ödevler ve yapılacaklar listesi.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "generalNote": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "homeworkNote": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "parentNote": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "lessonNotesJson": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "completedSlotsJson": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "tasksJson": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "date", "createdAt", "updatedAt"]
+    },
+    "TopicGame": {
+      "title": "TopicGame",
+      "description": "Ders konularıyla ilişkili öğretmen tarafından eklenen sınıf içi veya dijital eğitsel oyun.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "weekNumber": {
+          "type": "number"
+        },
+        "gameType": {
+          "type": "string",
+          "enum": ["sinif_ici", "akilli_tahta", "kart_eslestirme", "dijital_baglanti"]
+        },
+        "durationMinutes": {
+          "type": "number"
+        },
+        "materials": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "rules": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "externalUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "title", "subject", "topic", "gameType", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "3-A sınıfı öğrenci kaydı.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "studentNo": {
+          "type": "number"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "studentNo", "fullName", "active", "createdAt", "updatedAt"]
+    },
+    "StudentPerformance": {
+      "title": "StudentPerformance",
+      "description": "Bir öğrencinin belirli bir tarihteki (ve isteğe bağlı dersteki) günlük performans değerlendirmesi.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "attendance": {
+          "type": "string",
+          "enum": ["geldi", "gec", "yok"]
+        },
+        "score": {
+          "type": "number"
+        },
+        "homework": {
+          "type": "string",
+          "enum": ["tam", "eksik", "yok"]
+        },
+        "behaviorTag": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "studentId", "date", "subject", "attendance", "score", "homework", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/dailyPlans/{planId}": {
+      "schema": { "$ref": "#/entities/DailyPlan" },
+      "description": "Öğretmene ait günlük ajanda planları."
+    },
+    "/topicGames/{gameId}": {
+      "schema": { "$ref": "#/entities/TopicGame" },
+      "description": "Öğretmenin konularla ilişkili eklediği eğitsel oyunlar."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "3-A sınıfı öğrenci listesi."
+    },
+    "/performances/{perfId}": {
+      "schema": { "$ref": "#/entities/StudentPerformance" },
+      "description": "Öğrencilerin günlük ders ve davranış performans kayıtları."
+    }
+  }
+}

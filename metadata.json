@@ -1,0 +1,6 @@
+{
+  "name": "3-A Öğretmen Ajandası",
+  "description": "Başiskele Kartonsan İlkokulu 3-A sınıfı için tarih, saat, haftalık ders programı, yıllık plan kazanımları, eğitsel oyunlar ve günlük öğrenci performans takibi sunan öğretmen ajandası.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
