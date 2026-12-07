@@ -154,6 +154,8 @@ export default function App() {
             onMarkAllPresent={store.markAllPresentForDate}
             onAddStudent={store.addStudent}
             onBulkAddStudents={store.bulkAddStudents}
+            onClearStudents={store.clearStudents}
+            onRestoreOfficialRoster={store.restoreOfficialRoster}
             onUpdateStudent={store.updateStudent}
             onDeleteStudent={store.deleteStudent}
           />

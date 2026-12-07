@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Calendar, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Clock, Sparkles } from 'lucide-react';
 import {
   findAcademicWeekForDate,
   findHolidayForDate,
@@ -25,7 +25,6 @@ export function shiftIsoDate(dateStr: string, deltaDays: number): string {
 }
 
 export function findNearestSchoolDate(fromDateStr: string): string {
-  // Prefer next school day within 14 days, fallback to previous school day
   for (let i = 1; i <= 14; i++) {
     const candidate = shiftIsoDate(fromDateStr, i);
     const wd = getWeekdayKeyFromDate(candidate);
@@ -84,14 +83,14 @@ export function AgendaDateBar({ selectedDate, onChangeDate }: AgendaDateBarProps
   }
 
   return (
-    <section className="border-b border-[#E4E2DA] bg-[#FAF9F6]">
+    <section className="border-b border-[#E5E0D5] bg-gradient-to-r from-[#FFFBEB] via-[#F0FDF4] to-[#EFF6FF]">
       <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         {/* Date, Live Clock & School Identity */}
-        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-6">
-          <div className="flex items-center gap-2.5 border-b border-[#E4E2DA] pb-2 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-6">
-            <Clock className="h-5 w-5 text-[#166534]" />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+          <div className="inline-flex w-fit items-center gap-2.5 rounded-xl bg-[#0D9488] px-4 py-2.5 text-white shadow-sm">
+            <Clock className="h-5 w-5 text-[#CCFBF1]" />
             <span
-              className="font-mono-tabular text-2xl font-semibold tracking-tight text-[#1C1B18] sm:text-3xl"
+              className="font-mono-tabular text-2xl font-bold tracking-tight sm:text-3xl"
               aria-label="Güncel saat"
             >
               {clockStr}
@@ -100,17 +99,17 @@ export function AgendaDateBar({ selectedDate, onChangeDate }: AgendaDateBarProps
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <h1 className="font-display text-xl font-semibold text-[#1C1B18] sm:text-2xl">
+              <h1 className="font-display text-xl font-bold text-[#1C1B18] sm:text-2xl">
                 {fullTurkishDate}
               </h1>
               {isToday && (
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#166534]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#16A34A]">
                   Bugün
                 </span>
               )}
             </div>
 
-            <p className="mt-0.5 text-sm text-[#5C5850]">
+            <p className="mt-0.5 text-sm font-medium text-[#524E46]">
               {SCHOOL_INFO.schoolName} {SCHOOL_INFO.className} · {SCHOOL_INFO.teacherName}
               {holiday
                 ? ` · ${holiday.title}`
@@ -123,7 +122,10 @@ export function AgendaDateBar({ selectedDate, onChangeDate }: AgendaDateBarProps
             </p>
 
             {liveLessonLabel && (
-              <p className="mt-1 text-sm font-medium text-[#166534]">{liveLessonLabel}</p>
+              <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[#0F766E]">
+                <Sparkles className="h-4 w-4 text-[#D97706]" />
+                <span>{liveLessonLabel}</span>
+              </p>
             )}
           </div>
         </div>
@@ -134,17 +136,17 @@ export function AgendaDateBar({ selectedDate, onChangeDate }: AgendaDateBarProps
             <button
               type="button"
               onClick={() => onChangeDate(findNearestSchoolDate(selectedDate))}
-              className="rounded-lg border border-[#166534]/30 bg-[#F0FDF4] px-3 py-2 text-xs font-semibold text-[#166534] transition-colors hover:bg-[#DCFCE7]"
+              className="rounded-lg border border-[#86EFAC] bg-[#DCFCE7] px-3 py-2 text-xs font-bold text-[#166534] transition-colors hover:bg-[#BBF7D0]"
             >
               Okul Gününe Geç
             </button>
           )}
 
-          <div className="flex items-center rounded-lg border border-[#E4E2DA] bg-[#FFFFFF]">
+          <div className="flex items-center rounded-lg border border-[#D8D3C6] bg-white shadow-xs">
             <button
               type="button"
               onClick={() => onChangeDate(shiftIsoDate(selectedDate, -1))}
-              className="flex items-center gap-1 border-r border-[#E4E2DA] px-2.5 py-2 text-sm font-medium text-[#5C5850] transition-colors hover:bg-[#F3F1EB] hover:text-[#1C1B18]"
+              className="flex items-center gap-1 border-r border-[#E5E0D5] px-2.5 py-2 text-sm font-medium text-[#524E46] transition-colors hover:bg-[#FEF3C7] hover:text-[#1C1B18]"
               title="Önceki Gün"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -154,10 +156,10 @@ export function AgendaDateBar({ selectedDate, onChangeDate }: AgendaDateBarProps
             <button
               type="button"
               onClick={() => onChangeDate(todayStr)}
-              className={`px-3 py-2 text-sm font-medium transition-colors ${
+              className={`px-3 py-2 text-sm font-semibold transition-colors ${
                 isToday
-                  ? 'bg-[#F3F1EB] text-[#166534]'
-                  : 'text-[#1C1B18] hover:bg-[#F3F1EB]'
+                  ? 'bg-[#DCFCE7] text-[#166534]'
+                  : 'text-[#1C1B18] hover:bg-[#F3F0E8]'
               }`}
             >
               Bugün
@@ -166,7 +168,7 @@ export function AgendaDateBar({ selectedDate, onChangeDate }: AgendaDateBarProps
             <button
               type="button"
               onClick={() => onChangeDate(shiftIsoDate(selectedDate, 1))}
-              className="flex items-center gap-1 border-l border-[#E4E2DA] px-2.5 py-2 text-sm font-medium text-[#5C5850] transition-colors hover:bg-[#F3F1EB] hover:text-[#1C1B18]"
+              className="flex items-center gap-1 border-l border-[#E5E0D5] px-2.5 py-2 text-sm font-medium text-[#524E46] transition-colors hover:bg-[#DBEAFE] hover:text-[#1C1B18]"
               title="Sonraki Gün"
             >
               <span className="hidden sm:inline">Sonraki</span>
@@ -174,8 +176,8 @@ export function AgendaDateBar({ selectedDate, onChangeDate }: AgendaDateBarProps
             </button>
           </div>
 
-          <label className="relative flex items-center rounded-lg border border-[#E4E2DA] bg-[#FFFFFF] px-2.5 py-1.5 text-sm text-[#1C1B18] focus-within:border-[#166534]">
-            <Calendar className="mr-2 h-4 w-4 shrink-0 text-[#5C5850]" />
+          <label className="relative flex items-center rounded-lg border border-[#D8D3C6] bg-white px-2.5 py-1.5 text-sm text-[#1C1B18] shadow-xs focus-within:border-[#2563EB]">
+            <Calendar className="mr-2 h-4 w-4 shrink-0 text-[#2563EB]" />
             <input
               type="date"
               value={selectedDate}

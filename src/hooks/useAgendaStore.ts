@@ -95,6 +95,96 @@ function parseJsonSafe<T>(raw: unknown, fallback: T): T {
   }
 }
 
+export interface ParsedStudentRow {
+  studentNo: number;
+  fullName: string;
+}
+
+const HEADER_LINE_RE =
+  /^(s[ıi]ra|okul\s*no|öğrenci\s*no|no\b|ad[ıi]\s*soyad[ıi]|ad\b|isim|t\.?c\.?)/i;
+
+export function parseStudentImportLines(
+  rawText: string,
+  baseMaxNo = 100
+): ParsedStudentRow[] {
+  const lines = rawText
+    .replace(/^\uFEFF/, '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  let nextAutoNo = baseMaxNo > 0 ? baseMaxNo + 1 : 1;
+  const results: ParsedStudentRow[] = [];
+
+  for (const rawLine of lines) {
+    // Strip wrapping quotes on CSV cells and split by tab, semicolon, or comma
+    const hasStructuredSep = /[\t;,]/.test(rawLine);
+    let cells = hasStructuredSep
+      ? rawLine
+          .split(/[\t;,]/)
+          .map((c) => c.replace(/^["']|["']$/g, '').trim())
+          .filter((c) => c.length > 0)
+      : [rawLine.replace(/^["']|["']$/g, '').trim()];
+
+    if (cells.length === 0) continue;
+    const firstCell = cells[0].toLocaleLowerCase('tr');
+    if (HEADER_LINE_RE.test(firstCell) || firstCell.includes('adı soyadı')) {
+      continue;
+    }
+
+    let studentNo: number | null = null;
+    let nameParts: string[] = [];
+
+    if (cells.length >= 2) {
+      // Handle Excel/e-Okul formats: [SıraNo, OkulNo, Ad, Soyad] or [OkulNo, Ad, Soyad]
+      const c0Num = /^\d{1,4}$/.test(cells[0]);
+      const c1Num = /^\d{1,4}$/.test(cells[1]);
+      if (c0Num && c1Num && cells.length >= 3) {
+        studentNo = Number(cells[1]);
+        nameParts = cells.slice(2);
+      } else if (c0Num) {
+        studentNo = Number(cells[0]);
+        nameParts = cells.slice(1);
+      } else if (/^\d{1,4}$/.test(cells[cells.length - 1])) {
+        studentNo = Number(cells[cells.length - 1]);
+        nameParts = cells.slice(0, -1);
+      } else {
+        nameParts = cells;
+      }
+    } else {
+      const single = cells[0];
+      const leadMatch = single.match(/^(\d{1,4})\s*[-–.):\t ]+\s*(.+)$/);
+      const trailMatch = single.match(/^(.+?)\s*[-–(\t ]+\s*(\d{1,4})\)?$/);
+      if (leadMatch) {
+        studentNo = Number(leadMatch[1]);
+        nameParts = [leadMatch[2].trim()];
+      } else if (trailMatch) {
+        studentNo = Number(trailMatch[2]);
+        nameParts = [trailMatch[1].trim()];
+      } else {
+        nameParts = [single];
+      }
+    }
+
+    const fullName = truncate(
+      nameParts
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+      120
+    );
+    if (!fullName || /^\d+$/.test(fullName)) continue;
+
+    const finalNo =
+      studentNo && studentNo >= 1 && studentNo <= 9999 ? studentNo : nextAutoNo++;
+    if (finalNo >= nextAutoNo) nextAutoNo = finalNo + 1;
+
+    results.push({ studentNo: finalNo, fullName });
+  }
+
+  return results;
+}
+
 export function buildEmptyDailyPlan(date: string, ownerId = 'local'): DailyPlanData {
   return {
     id: `plan_${date}`,
@@ -142,12 +232,47 @@ export function useAgendaStore() {
       STARTER_GAMES.map((g) => ({ ...g, ownerId: 'local' }))
     )
   );
-  const [localStudents, setLocalStudents] = useState<Student[]>(() =>
-    safeReadLS<Student[]>(
-      LS_KEYS.students,
-      STARTER_STUDENTS.map((s) => ({ ...s, ownerId: 'local' }))
-    )
+  const LEGACY_DEMO_IDS = useMemo(
+    () =>
+      new Set([
+        'stu_01',
+        'stu_02',
+        'stu_03',
+        'stu_04',
+        'stu_05',
+        'stu_06',
+        'stu_07',
+        'stu_08',
+        'stu_09',
+        'stu_10',
+      ]),
+    []
   );
+
+  const [localStudents, setLocalStudents] = useState<Student[]>(() => {
+    const stored = safeReadLS<Student[] | null>(LS_KEYS.students, null);
+    const migratedFlag = safeReadLS<boolean>('agenda_3a_roster_v2_local', false);
+    const official = STARTER_STUDENTS.map((s) => ({ ...s, ownerId: 'local' }));
+    if (!stored) {
+      safeWriteLS('agenda_3a_roster_v2_local', true);
+      return official;
+    }
+    const isOnlyLegacyDemo =
+      stored.length > 0 &&
+      stored.every((s) =>
+        ['stu_01', 'stu_02', 'stu_03', 'stu_04', 'stu_05', 'stu_06', 'stu_07', 'stu_08', 'stu_09', 'stu_10'].includes(
+          s.id
+        )
+      );
+    if (!migratedFlag && isOnlyLegacyDemo) {
+      safeWriteLS('agenda_3a_roster_v2_local', true);
+      return official;
+    }
+    if (!migratedFlag) {
+      safeWriteLS('agenda_3a_roster_v2_local', true);
+    }
+    return stored;
+  });
   const [localPerformances, setLocalPerformances] = useState<Record<string, StudentPerformance>>(() =>
     safeReadLS<Record<string, StudentPerformance>>(LS_KEYS.performances, {})
   );
@@ -190,21 +315,48 @@ export function useAgendaStore() {
     return () => unsub();
   }, []);
 
-  // Seed starter data once on first cloud login if both collections are empty
+  // Seed starter data once on first cloud login & upgrade legacy 10-student demo to official 32-student roster
   const maybeSeedCloudStarters = useCallback(
     async (uid: string, currentStudents: Student[], currentGames: TopicGame[]) => {
       if (seededUsersRef.current.has(uid)) return;
       if (!cloudStudentsLoadedRef.current || !cloudGamesLoadedRef.current) return;
       seededUsersRef.current.add(uid);
 
-      if (currentStudents.length > 0 && currentGames.length > 0) return;
+      const seededKey = `agenda_3a_cloud_seeded_${uid}`;
+      const rosterV2Key = `agenda_3a_roster_v2_cloud_${uid}`;
+      const alreadySeeded = safeReadLS<boolean>(seededKey, false);
+      const rosterV2Migrated = safeReadLS<boolean>(rosterV2Key, false);
+
+      const hasOnlyLegacyDemoStudents =
+        currentStudents.length > 0 &&
+        currentStudents.every((s) => LEGACY_DEMO_IDS.has(s.id));
+
+      const shouldSeedStudents =
+        (!alreadySeeded && currentStudents.length === 0) ||
+        (!rosterV2Migrated && hasOnlyLegacyDemoStudents);
+      const shouldSeedGames = !alreadySeeded && currentGames.length === 0;
+
+      if (!shouldSeedStudents && !shouldSeedGames) {
+        if (!alreadySeeded) safeWriteLS(seededKey, true);
+        if (!rosterV2Migrated) safeWriteLS(rosterV2Key, true);
+        return;
+      }
 
       try {
         const batch = writeBatch(db);
         let hasOps = false;
 
-        if (currentStudents.length === 0) {
-          const toSeedStudents = localStudents.length > 0 ? localStudents : STARTER_STUDENTS;
+        if (shouldSeedStudents) {
+          if (hasOnlyLegacyDemoStudents) {
+            for (const oldStu of currentStudents) {
+              batch.delete(doc(db, 'students', oldStu.id));
+              hasOps = true;
+            }
+          }
+          const toSeedStudents =
+            !hasOnlyLegacyDemoStudents && localStudents.length > 0
+              ? localStudents
+              : STARTER_STUDENTS;
           for (const stu of toSeedStudents) {
             const cleanId = slugifyAsciiId(stu.id).slice(0, 120);
             const ref = doc(db, 'students', cleanId);
@@ -221,7 +373,7 @@ export function useAgendaStore() {
           }
         }
 
-        if (currentGames.length === 0) {
+        if (shouldSeedGames) {
           const toSeedGames = localGames.length > 0 ? localGames : STARTER_GAMES;
           for (const game of toSeedGames) {
             const cleanId = slugifyAsciiId(game.id).slice(0, 120);
@@ -252,6 +404,8 @@ export function useAgendaStore() {
         if (hasOps) {
           await batch.commit();
         }
+        safeWriteLS(seededKey, true);
+        safeWriteLS(rosterV2Key, true);
       } catch (err) {
         setSyncError('Başlangıç verileri buluta aktarılırken bir hata oluştu.');
         try {
@@ -261,7 +415,7 @@ export function useAgendaStore() {
         }
       }
     },
-    [localGames, localStudents]
+    [LEGACY_DEMO_IDS, localGames, localStudents]
   );
 
   // Firestore real-time subscriptions when authenticated
@@ -704,35 +858,37 @@ export function useAgendaStore() {
   );
 
   const bulkAddStudents = useCallback(
-    async (rawLines: string): Promise<number> => {
-      const lines = rawLines
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-      if (lines.length === 0) return 0;
+    async (
+      rawLines: string,
+      options?: { replaceExisting?: boolean }
+    ): Promise<number> => {
+      const replaceExisting = Boolean(options?.replaceExisting);
+      const parsed = parseStudentImportLines(
+        rawLines,
+        replaceExisting ? 0 : students.reduce((acc, s) => Math.max(acc, s.studentNo), 0)
+      );
+      if (parsed.length === 0) return 0;
 
-      let nextNo = students.reduce((acc, s) => Math.max(acc, s.studentNo), 100) + 1;
-      const newItems: Student[] = lines.map((line, idx) => {
-        // Support "105 Ahmet Yılmaz" or "105 - Ahmet Yılmaz" or just "Ahmet Yılmaz"
-        const match = line.match(/^(\d{1,4})\s*[-–.)\t ]+\s*(.+)$/);
-        const parsedNo = match ? Number(match[1]) : nextNo++;
-        const parsedName = truncate((match ? match[2] : line).trim(), 120);
-        return {
-          id: `stu_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
-          ownerId: user?.uid ?? 'local',
-          studentNo: Math.max(1, Math.min(9999, parsedNo)),
-          fullName: parsedName || `Öğrenci ${parsedNo}`,
-          active: true,
-        };
-      });
+      const newItems: Student[] = parsed.map((p, idx) => ({
+        id: `stu_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+        ownerId: user?.uid ?? 'local',
+        studentNo: Math.max(1, Math.min(9999, p.studentNo)),
+        fullName: truncate(p.fullName, 120),
+        active: true,
+      }));
 
       if (!user) {
-        setLocalStudents((prev) => [...prev, ...newItems]);
+        setLocalStudents((prev) => (replaceExisting ? newItems : [...prev, ...newItems]));
         return newItems.length;
       }
 
       try {
         const batch = writeBatch(db);
+        if (replaceExisting) {
+          for (const oldStu of cloudStudents) {
+            batch.delete(doc(db, 'students', oldStu.id));
+          }
+        }
         for (const item of newItems) {
           batch.set(doc(db, 'students', item.id), {
             ...item,
@@ -748,8 +904,58 @@ export function useAgendaStore() {
         handleFirestoreError(err, OperationType.WRITE, 'students_bulk');
       }
     },
-    [students, user]
+    [students, cloudStudents, user]
   );
+
+  const clearStudents = useCallback(async (): Promise<void> => {
+    if (!user) {
+      setLocalStudents([]);
+      return;
+    }
+    try {
+      const batch = writeBatch(db);
+      for (const stu of cloudStudents) {
+        batch.delete(doc(db, 'students', stu.id));
+      }
+      await batch.commit();
+      setSyncError(null);
+    } catch (err) {
+      setSyncError('Öğrenci listesi temizlenemedi.');
+      handleFirestoreError(err, OperationType.DELETE, 'students_clear');
+    }
+  }, [user, cloudStudents]);
+
+  const restoreOfficialRoster = useCallback(async (): Promise<void> => {
+    const official = STARTER_STUDENTS.map((s) => ({
+      ...s,
+      ownerId: user?.uid ?? 'local',
+    }));
+    if (!user) {
+      setLocalStudents(official);
+      return;
+    }
+    try {
+      const batch = writeBatch(db);
+      const newIds = new Set(official.map((s) => s.id));
+      for (const oldStu of cloudStudents) {
+        if (!newIds.has(oldStu.id)) {
+          batch.delete(doc(db, 'students', oldStu.id));
+        }
+      }
+      for (const stu of official) {
+        batch.set(doc(db, 'students', stu.id), {
+          ...stu,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      setSyncError(null);
+    } catch (err) {
+      setSyncError('3-A öğrenci listesi yüklenemedi.');
+      handleFirestoreError(err, OperationType.WRITE, 'students_restore_official');
+    }
+  }, [user, cloudStudents]);
 
   const updateStudent = useCallback(
     async (id: string, patch: Partial<Pick<Student, 'fullName' | 'studentNo' | 'active'>>): Promise<void> => {
@@ -971,6 +1177,8 @@ export function useAgendaStore() {
     deleteTopicGame,
     addStudent,
     bulkAddStudents,
+    clearStudents,
+    restoreOfficialRoster,
     updateStudent,
     deleteStudent,
     upsertPerformance,

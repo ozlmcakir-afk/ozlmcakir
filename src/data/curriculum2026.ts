@@ -1569,28 +1569,110 @@ export function formatTurkishFullDate(dateStr: string): string {
   }).format(dateObj);
 }
 
+export interface BehaviorEmojiLevel {
+  score: number;
+  emoji: string;
+  label: string;
+  shortLabel: string;
+  bg: string;
+  border: string;
+  text: string;
+}
+
+export const BEHAVIOR_EMOJI_LEVELS: BehaviorEmojiLevel[] = [
+  {
+    score: 1,
+    emoji: '😟',
+    label: 'Destek Gerekli',
+    shortLabel: 'Destek',
+    bg: '#FFE4E6',
+    border: '#FDA4AF',
+    text: '#9F1239',
+  },
+  {
+    score: 2,
+    emoji: '😐',
+    label: 'Gayret Etmeli',
+    shortLabel: 'Gayret',
+    bg: '#FFEDD5',
+    border: '#FDBA74',
+    text: '#9A3412',
+  },
+  {
+    score: 3,
+    emoji: '🙂',
+    label: 'İyi',
+    shortLabel: 'İyi',
+    bg: '#FEF3C7',
+    border: '#FCD34D',
+    text: '#92400E',
+  },
+  {
+    score: 4,
+    emoji: '😄',
+    label: 'Çok İyi',
+    shortLabel: 'Çok İyi',
+    bg: '#E0F2FE',
+    border: '#7DD3FC',
+    text: '#075985',
+  },
+  {
+    score: 5,
+    emoji: '🤩',
+    label: 'Harika!',
+    shortLabel: 'Harika!',
+    bg: '#DCFCE7',
+    border: '#86EFAC',
+    text: '#166534',
+  },
+];
+
 export const MAARIF_BEHAVIOR_TAGS = [
-  'İş Birliği',
-  'Sorumluluk',
-  'İletişim',
-  'Öz Düzenleme',
-  'Çalışkanlık',
-  'Saygı',
-  'Duyarlılık',
-  'Sosyal Farkındalık',
+  '🤝 İş Birliği',
+  '🎒 Sorumluluk',
+  '💬 Güzel İletişim',
+  '🧘 Öz Düzenleme',
+  '📚 Çalışkanlık',
+  '💛 Saygı ve Nezaket',
+  '🌱 Çevre Duyarlılığı',
+  '✋ Derse Katılım',
+  '🎨 Yaratıcılık',
+  '🔔 Dikkat Hatırlatması',
 ];
 
 export const STARTER_STUDENTS: Omit<Student, 'ownerId'>[] = [
-  { id: 'stu_01', studentNo: 101, fullName: 'Ahmet Efe Yılmaz', active: true },
-  { id: 'stu_02', studentNo: 102, fullName: 'Ayşe Beren Kaya', active: true },
-  { id: 'stu_03', studentNo: 103, fullName: 'Çınar Demir', active: true },
-  { id: 'stu_04', studentNo: 104, fullName: 'Defne Arslan', active: true },
-  { id: 'stu_05', studentNo: 105, fullName: 'Elif Naz Şahin', active: true },
-  { id: 'stu_06', studentNo: 106, fullName: 'Emir Kağan Aydın', active: true },
-  { id: 'stu_07', studentNo: 107, fullName: 'Kerem Tunç', active: true },
-  { id: 'stu_08', studentNo: 108, fullName: 'Miraç Öztürk', active: true },
-  { id: 'stu_09', studentNo: 109, fullName: 'Zeynep Sude Çelik', active: true },
-  { id: 'stu_10', studentNo: 110, fullName: 'Ömer Asaf Koç', active: true },
+  { id: 'stu_3a_01', studentNo: 1, fullName: 'Nil', active: true },
+  { id: 'stu_3a_02', studentNo: 2, fullName: 'Zeynep', active: true },
+  { id: 'stu_3a_03', studentNo: 3, fullName: 'Zehra', active: true },
+  { id: 'stu_3a_04', studentNo: 4, fullName: 'Yusuf', active: true },
+  { id: 'stu_3a_05', studentNo: 5, fullName: 'Yağız', active: true },
+  { id: 'stu_3a_06', studentNo: 6, fullName: 'Mustafa', active: true },
+  { id: 'stu_3a_07', studentNo: 7, fullName: 'Boğaçhan', active: true },
+  { id: 'stu_3a_08', studentNo: 8, fullName: 'Ali', active: true },
+  { id: 'stu_3a_09', studentNo: 9, fullName: 'Adem', active: true },
+  { id: 'stu_3a_10', studentNo: 10, fullName: 'Başak', active: true },
+  { id: 'stu_3a_11', studentNo: 11, fullName: 'Berat', active: true },
+  { id: 'stu_3a_12', studentNo: 12, fullName: 'Defne', active: true },
+  { id: 'stu_3a_13', studentNo: 13, fullName: 'Elif', active: true },
+  { id: 'stu_3a_14', studentNo: 14, fullName: 'Elif Aksa', active: true },
+  { id: 'stu_3a_15', studentNo: 15, fullName: 'Esma', active: true },
+  { id: 'stu_3a_16', studentNo: 16, fullName: 'Halil', active: true },
+  { id: 'stu_3a_17', studentNo: 17, fullName: 'Hamza', active: true },
+  { id: 'stu_3a_18', studentNo: 18, fullName: 'Nilüfer', active: true },
+  { id: 'stu_3a_19', studentNo: 19, fullName: 'Kasım', active: true },
+  { id: 'stu_3a_20', studentNo: 20, fullName: 'Eslem', active: true },
+  { id: 'stu_3a_21', studentNo: 21, fullName: 'Zümra', active: true },
+  { id: 'stu_3a_22', studentNo: 22, fullName: 'Cemre', active: true },
+  { id: 'stu_3a_23', studentNo: 23, fullName: 'Muhammet', active: true },
+  { id: 'stu_3a_24', studentNo: 24, fullName: 'Ayşenaz', active: true },
+  { id: 'stu_3a_25', studentNo: 25, fullName: 'Abdulrahman', active: true },
+  { id: 'stu_3a_26', studentNo: 26, fullName: 'Mustafa', active: true },
+  { id: 'stu_3a_27', studentNo: 27, fullName: 'Yiğit', active: true },
+  { id: 'stu_3a_28', studentNo: 28, fullName: 'Ece', active: true },
+  { id: 'stu_3a_29', studentNo: 29, fullName: 'Muhammed Taha', active: true },
+  { id: 'stu_3a_30', studentNo: 30, fullName: 'Alya', active: true },
+  { id: 'stu_3a_31', studentNo: 31, fullName: 'Günalp', active: true },
+  { id: 'stu_3a_32', studentNo: 32, fullName: 'Hatice', active: true },
 ];
 
 export const STARTER_GAMES: Omit<TopicGame, 'ownerId'>[] = [

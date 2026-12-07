@@ -307,16 +307,73 @@ export const ALL_SUBJECTS: SubjectName[] = [
   'İzcilik',
 ];
 
-export const SUBJECT_TONES: Record<SubjectName, { accent: string; softBg: string; border: string }> = {
-  'Türkçe': { accent: '#991B1B', softBg: '#FEF2F2', border: '#FECACA' },
-  'Matematik': { accent: '#1E40AF', softBg: '#EFF6FF', border: '#BFDBFE' },
-  'Hayat Bilgisi': { accent: '#166534', softBg: '#F0FDF4', border: '#BBF7D0' },
-  'Fen Bilimleri': { accent: '#0F766E', softBg: '#F0FDFA', border: '#99F6E4' },
-  'Görsel Sanatlar': { accent: '#9A3412', softBg: '#FFF7ED', border: '#FED7AA' },
-  'Müzik': { accent: '#6B21A8', softBg: '#FAF5FF', border: '#E9D5FF' },
-  'Beden E. Oyun': { accent: '#B45309', softBg: '#FFFBEB', border: '#FDE68A' },
-  'İngilizce': { accent: '#3730A3', softBg: '#EEF2FF', border: '#C7D2FE' },
-  'İzcilik': { accent: '#3F6212', softBg: '#F7FEE7', border: '#D9F99D' },
+export const SUBJECT_TONES: Record<
+  SubjectName,
+  { accent: string; softBg: string; headerBg: string; border: string; text: string }
+> = {
+  'Türkçe': {
+    accent: '#E11D48',
+    softBg: '#FFF1F2',
+    headerBg: '#FFE4E6',
+    border: '#FECDD3',
+    text: '#9F1239',
+  },
+  'Matematik': {
+    accent: '#2563EB',
+    softBg: '#EFF6FF',
+    headerBg: '#DBEAFE',
+    border: '#BFDBFE',
+    text: '#1E40AF',
+  },
+  'Hayat Bilgisi': {
+    accent: '#16A34A',
+    softBg: '#F0FDF4',
+    headerBg: '#DCFCE7',
+    border: '#BBF7D0',
+    text: '#166534',
+  },
+  'Fen Bilimleri': {
+    accent: '#0D9488',
+    softBg: '#F0FDFA',
+    headerBg: '#CCFBF1',
+    border: '#99F6E4',
+    text: '#115E59',
+  },
+  'Görsel Sanatlar': {
+    accent: '#EA580C',
+    softBg: '#FFF7ED',
+    headerBg: '#FFEDD5',
+    border: '#FED7AA',
+    text: '#9A3412',
+  },
+  'Müzik': {
+    accent: '#9333EA',
+    softBg: '#FAF5FF',
+    headerBg: '#F3E8FF',
+    border: '#E9D5FF',
+    text: '#6B21A8',
+  },
+  'Beden E. Oyun': {
+    accent: '#D97706',
+    softBg: '#FFFBEB',
+    headerBg: '#FEF3C7',
+    border: '#FDE68A',
+    text: '#92400E',
+  },
+  'İngilizce': {
+    accent: '#4F46E5',
+    softBg: '#EEF2FF',
+    headerBg: '#E0E7FF',
+    border: '#C7D2FE',
+    text: '#3730A3',
+  },
+  'İzcilik': {
+    accent: '#65A30D',
+    softBg: '#F7FEE7',
+    headerBg: '#ECFCCB',
+    border: '#D9F99D',
+    text: '#3F6212',
+  },
 };
 
 export function getWeekdayKeyFromDate(dateStr: string): WeekdayKey | null {

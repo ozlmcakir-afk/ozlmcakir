@@ -26,8 +26,15 @@ const CORE_CURRICULUM_SUBJECTS: SubjectName[] = [
   'Müzik',
 ];
 
+const WEEKDAY_HEADER_COLORS = [
+  { bg: '#FFE4E6', text: '#9F1239' },
+  { bg: '#DBEAFE', text: '#1E40AF' },
+  { bg: '#DCFCE7', text: '#166534' },
+  { bg: '#FEF3C7', text: '#92400E' },
+  { bg: '#F3E8FF', text: '#6B21A8' },
+];
+
 function getDateForWeekdayInWeek(weekStartDate: string, weekdayIndex: number): string {
-  // weekStartDate is Monday YYYY-MM-DD, weekdayIndex 0..4
   const [y, m, d] = weekStartDate.split('-').map(Number);
   const dt = new Date(y, m - 1, d + weekdayIndex);
   const yr = dt.getFullYear();
@@ -60,13 +67,13 @@ export function WeeklyTimetableView({
   return (
     <div className="space-y-8">
       {/* Weekly Timetable Grid */}
-      <section className="rounded-xl border border-[#E4E2DA] bg-white p-5">
+      <section className="rounded-2xl border border-[#BFDBFE] bg-white p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl font-semibold text-[#1C1B18]">
+            <h2 className="font-display text-xl font-bold text-[#1C1B18]">
               {SCHOOL_INFO.schoolName} {SCHOOL_INFO.className} Haftalık Ders Programı
             </h2>
-            <p className="text-sm text-[#5C5850]">
+            <p className="text-sm text-[#524E46]">
               {SCHOOL_INFO.teacherName} · Herhangi bir güne veya derse tıklayarak o günün günlük planına geçebilirsiniz.
             </p>
           </div>
@@ -77,9 +84,9 @@ export function WeeklyTimetableView({
               setImgError(false);
               setShowOriginalImage(true);
             }}
-            className="flex items-center gap-2 rounded-lg border border-[#E4E2DA] bg-[#FAF9F6] px-3.5 py-2 text-xs font-semibold text-[#1C1B18] transition-colors hover:bg-[#F3F1EB]"
+            className="flex items-center gap-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2 text-xs font-bold text-[#1E40AF] transition-colors hover:bg-[#DBEAFE]"
           >
-            <ImageIcon className="h-4 w-4 text-[#166534]" />
+            <ImageIcon className="h-4 w-4" />
             <span>Orijinal Program Görseli</span>
           </button>
         </div>
@@ -87,37 +94,41 @@ export function WeeklyTimetableView({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#E4E2DA] bg-[#FAF9F6]">
-                <th className="w-32 px-3 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5850]">
+              <tr className="border-b border-[#E5E0D5]">
+                <th className="w-32 bg-[#FAF8F3] px-3 py-3 text-xs font-bold uppercase tracking-wider text-[#524E46]">
                   Ders Saati
                 </th>
-                {WEEKDAY_ORDER.map((wd, idx) => (
-                  <th key={wd.key} className="px-3 py-3">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectWeekday(idx)}
-                      className="text-left text-xs font-semibold uppercase tracking-wider text-[#166534] hover:underline"
-                    >
-                      {wd.label}
-                    </button>
-                  </th>
-                ))}
+                {WEEKDAY_ORDER.map((wd, idx) => {
+                  const hdr = WEEKDAY_HEADER_COLORS[idx % WEEKDAY_HEADER_COLORS.length];
+                  return (
+                    <th key={wd.key} className="px-2 py-2.5" style={{ backgroundColor: hdr.bg }}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectWeekday(idx)}
+                        className="w-full text-left text-xs font-bold uppercase tracking-wider hover:underline"
+                        style={{ color: hdr.text }}
+                      >
+                        {wd.label}
+                      </button>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0EEE6]">
+            <tbody className="divide-y divide-[#F0ECE3]">
               {[0, 1, 2, 3, 4, 5].map((slotIdx) => {
                 const refSlot = WEEKLY_TIMETABLE.pazartesi[slotIdx];
                 return (
                   <tr key={slotIdx} className="align-top">
-                    <td className="px-3 py-3">
-                      <p className="font-mono-tabular text-xs font-semibold text-[#1C1B18]">
+                    <td className="bg-[#FAF8F3]/60 px-3 py-3">
+                      <p className="font-mono-tabular text-xs font-bold text-[#1C1B18]">
                         {slotIdx === 4 ? '12.50-13.30*' : refSlot.label}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#5C5850]">
+                      <p className="mt-0.5 text-[11px] font-medium text-[#524E46]">
                         {slotIdx + 1}. Ders
                       </p>
                       {slotIdx === 4 && (
-                        <p className="mt-0.5 text-[10px] text-[#9A3412]">
+                        <p className="mt-0.5 text-[10px] font-semibold text-[#9A3412]">
                           *Cuma: 12.20-13.00
                         </p>
                       )}
@@ -127,28 +138,29 @@ export function WeeklyTimetableView({
                       const slot = WEEKLY_TIMETABLE[wd.key as WeekdayKey][slotIdx];
                       const tone = SUBJECT_TONES[slot.subject];
                       return (
-                        <td key={wd.key} className="p-2">
+                        <td key={wd.key} className="p-1.5">
                           <button
                             type="button"
                             onClick={() => handleSelectWeekday(wdIdx)}
-                            className="flex w-full flex-col rounded-lg border border-[#E4E2DA] bg-[#FAF9F6] p-2.5 text-left transition-colors hover:border-[#166534] hover:bg-white"
+                            className="flex w-full flex-col rounded-xl border p-2.5 text-left transition-transform hover:-translate-y-0.5"
+                            style={{
+                              backgroundColor: tone.softBg,
+                              borderColor: tone.border,
+                            }}
                           >
-                            <div className="flex items-center gap-1.5">
-                              <span
-                                className="h-2 w-2 shrink-0 rounded-full"
-                                style={{ backgroundColor: tone.accent }}
-                              />
-                              <span className="text-xs font-semibold text-[#1C1B18]">
-                                {slot.subject}
-                              </span>
-                            </div>
+                            <span
+                              className="text-xs font-bold"
+                              style={{ color: tone.text }}
+                            >
+                              {slot.subject}
+                            </span>
                             {slot.note && (
-                              <span className="mt-0.5 text-[11px] font-medium text-[#B45309]">
+                              <span className="mt-0.5 text-[11px] font-semibold text-[#92400E]">
                                 {slot.note}
                               </span>
                             )}
                             {wd.key === 'cuma' && slotIdx === 4 && (
-                              <span className="mt-0.5 font-mono-tabular text-[10px] text-[#5C5850]">
+                              <span className="mt-0.5 font-mono-tabular text-[10px] font-medium text-[#524E46]">
                                 12.20-13.00 · Öğle 13.00-13.40
                               </span>
                             )}
@@ -165,13 +177,13 @@ export function WeeklyTimetableView({
       </section>
 
       {/* 37-Week Annual Curriculum Explorer */}
-      <section className="rounded-xl border border-[#E4E2DA] bg-white p-5">
-        <div className="mb-5 flex flex-col gap-3 border-b border-[#E4E2DA] pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="rounded-2xl border border-[#E5E0D5] bg-white p-5">
+        <div className="mb-5 flex flex-col gap-3 border-b border-[#E5E0D5] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-display text-xl font-semibold text-[#1C1B18]">
+            <h2 className="font-display text-xl font-bold text-[#1C1B18]">
               2026–2027 Yıllık Plan Gezgini (37 Hafta)
             </h2>
-            <p className="text-sm text-[#5C5850]">
+            <p className="text-sm font-medium text-[#524E46]">
               {selectedWeek.label} · {selectedWeek.dateRange}
               {selectedWeek.specialDays.length > 0
                 ? ` · ${selectedWeek.specialDays.join(' · ')}`
@@ -184,7 +196,7 @@ export function WeeklyTimetableView({
               value={selectedWeekNo}
               onChange={(e) => setSelectedWeekNo(Number(e.target.value))}
               aria-label="Hafta seç"
-              className="rounded-lg border border-[#E4E2DA] bg-[#FAF9F6] px-3 py-2 text-sm font-medium text-[#1C1B18] focus:border-[#166534] focus:outline-none"
+              className="rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] px-3 py-2 text-sm font-semibold text-[#1C1B18] focus:border-[#2563EB] focus:outline-none"
             >
               {ACADEMIC_WEEKS.map((w) => (
                 <option key={w.weekNumber} value={w.weekNumber}>
@@ -196,7 +208,7 @@ export function WeeklyTimetableView({
             <button
               type="button"
               onClick={() => onJumpToDate(selectedWeek.startDate)}
-              className="flex items-center gap-1.5 rounded-lg bg-[#166534] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#14532D]"
+              className="flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#1D4ED8]"
             >
               <CalendarDays className="h-3.5 w-3.5" />
               <span>Bu Haftanın Planına Git</span>
@@ -211,30 +223,36 @@ export function WeeklyTimetableView({
             return (
               <div
                 key={subj}
-                className="rounded-xl border border-[#E4E2DA] bg-[#FAF9F6] p-4"
+                className="overflow-hidden rounded-2xl border bg-white"
+                style={{ borderColor: tone.border }}
               >
-                <div className="flex items-center gap-2">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: tone.accent }}
-                  />
-                  <h3 className="text-sm font-semibold text-[#1C1B18]">{subj}</h3>
+                <div
+                  className="border-b px-4 py-2.5"
+                  style={{ backgroundColor: tone.headerBg, borderColor: tone.border }}
+                >
+                  <h3 className="text-sm font-bold" style={{ color: tone.text }}>
+                    {subj}
+                  </h3>
                 </div>
 
-                {entry ? (
-                  <div className="mt-2 space-y-1.5">
-                    <p className="text-xs font-medium text-[#5C5850]">{entry.unit}</p>
-                    <p className="text-sm font-semibold text-[#166534]">{entry.topic}</p>
-                    <p className="text-xs leading-relaxed text-[#423F39]">{entry.outcome}</p>
-                    {entry.assessment && (
-                      <p className="text-[11px] text-[#5C5850]">
-                        <strong>Ölçme:</strong> {entry.assessment}
+                <div className="p-4" style={{ backgroundColor: `${tone.softBg}66` }}>
+                  {entry ? (
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-semibold text-[#524E46]">{entry.unit}</p>
+                      <p className="text-sm font-bold" style={{ color: tone.text }}>
+                        {entry.topic}
                       </p>
-                    )}
-                  </div>
-                ) : (
-                  <p className="mt-2 text-xs text-[#8A857B]">Bu hafta için kayıt yok.</p>
-                )}
+                      <p className="text-xs leading-relaxed text-[#423F39]">{entry.outcome}</p>
+                      {entry.assessment && (
+                        <p className="text-[11px] text-[#524E46]">
+                          <strong>Ölçme:</strong> {entry.assessment}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[#8A857B]">Bu hafta için kayıt yok.</p>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -249,22 +267,22 @@ export function WeeklyTimetableView({
           aria-modal="true"
           aria-label="Orijinal Haftalık Ders Programı"
         >
-          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#E4E2DA] bg-white p-5 shadow-xl">
-            <div className="mb-3 flex items-center justify-between border-b border-[#E4E2DA] pb-3">
-              <h3 className="font-display text-lg font-semibold text-[#1C1B18]">
+          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-center justify-between border-b border-[#E5E0D5] pb-3">
+              <h3 className="font-display text-lg font-bold text-[#1C1B18]">
                 Başiskele Kartonsan İlkokulu 3-A Orijinal Haftalık Ders Programı
               </h3>
               <button
                 type="button"
                 onClick={() => setShowOriginalImage(false)}
-                className="rounded-lg p-1.5 text-[#5C5850] hover:bg-[#F3F1EB]"
+                className="rounded-lg p-1.5 text-[#524E46] hover:bg-[#F3F0E8]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {imgError ? (
-              <div className="rounded-xl border border-[#E4E2DA] bg-[#FAF9F6] p-8 text-center text-sm text-[#5C5850]">
+              <div className="rounded-xl border border-[#E5E0D5] bg-[#FAF8F3] p-8 text-center text-sm text-[#524E46]">
                 Görsel yüklenemedi. Yukarıdaki etkileşimli haftalık program tablosu orijinal programdaki tüm saat ve derslerle birebir aynıdır.
               </div>
             ) : (
@@ -273,7 +291,7 @@ export function WeeklyTimetableView({
                 alt="Başiskele Kartonsan İlkokulu 3-A Sınıfı Haftalık Ders Programı"
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
-                className="mx-auto max-h-[75vh] w-auto rounded-lg border border-[#E4E2DA] object-contain"
+                className="mx-auto max-h-[75vh] w-auto rounded-lg border border-[#E5E0D5] object-contain"
               />
             )}
           </div>
