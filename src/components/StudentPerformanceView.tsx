@@ -142,8 +142,8 @@ export function StudentPerformanceView({
           scoredCount++;
           const rounded = Math.max(1, Math.min(5, Math.round(perf.score)));
           emojiCounts[rounded] = (emojiCounts[rounded] ?? 0) + 1;
+          if (perf.homework === 'tam') fullHomeworkCount++;
         }
-        if (perf.homework === 'tam') fullHomeworkCount++;
       }
     }
 
@@ -188,17 +188,18 @@ export function StudentPerformanceView({
     ];
     const rows = activeStudents.map((s) => {
       const perf = performances[makePerformanceId(selectedDate, selectedSubject, s.id)];
-      const lvl = perf ? getEmojiLevel(perf.score) : null;
+      const isAbsent = perf?.attendance === 'yok';
+      const lvl = perf && !isAbsent ? getEmojiLevel(perf.score) : null;
       return [
         selectedDate,
         selectedSubject,
         String(s.studentNo),
         s.fullName,
         perf ? perf.attendance : 'kayit_yok',
-        perf && lvl ? `${perf.score}/5 - ${lvl.emoji} ${lvl.label}` : '',
-        perf ? perf.homework : '',
-        perf ? perf.behaviorTag : '',
-        perf ? perf.note.replace(/[\r\n;]+/g, ' ') : '',
+        perf && !isAbsent && lvl ? `${perf.score}/5 - ${lvl.emoji} ${lvl.label}` : '',
+        perf && !isAbsent ? perf.homework : '',
+        perf && !isAbsent ? perf.behaviorTag : '',
+        perf && !isAbsent ? perf.note.replace(/[\r\n;]+/g, ' ') : '',
       ];
     });
     const csvContent =
@@ -365,7 +366,8 @@ export function StudentPerformanceView({
           <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3">
             <p className="text-xs font-bold text-[#1E40AF]">Ödevi Tam Yapan</p>
             <p className="font-mono-tabular mt-1 text-xl font-bold text-[#1E3A8A]">
-              {summary.fullHomeworkCount} / {summary.loggedCount || summary.totalStudents}
+              {summary.fullHomeworkCount} /{' '}
+              {summary.loggedCount > 0 ? summary.presentCount : summary.totalStudents}
             </p>
           </div>
 
@@ -493,19 +495,28 @@ export function StudentPerformanceView({
                   const perfId = makePerformanceId(selectedDate, selectedSubject, stu.id);
                   const perf = performances[perfId];
                   const attendance: AttendanceStatus = perf?.attendance ?? 'geldi';
+                  const isLogged = Boolean(perf);
+                  const isAbsent = isLogged && attendance === 'yok';
                   const score = perf?.score ?? 5;
                   const homework: HomeworkStatus = perf?.homework ?? 'tam';
                   const behaviorTag = perf?.behaviorTag ?? '';
                   const currentNote = noteDrafts[perfId] ?? perf?.note ?? '';
-                  const isLogged = Boolean(perf);
-                  const activeEmojiLevel = isLogged ? getEmojiLevel(score) : null;
+                  const activeEmojiLevel = isLogged && !isAbsent ? getEmojiLevel(score) : null;
 
                   return (
                     <tr
                       key={stu.id}
-                      className="transition-colors hover:bg-[#FAF8F3]/80"
+                      className={
+                        isAbsent
+                          ? 'bg-[#FFF1F2]/55 transition-colors'
+                          : 'transition-colors hover:bg-[#FAF8F3]/80'
+                      }
                     >
-                      <td className="font-mono-tabular px-3 py-2.5 text-xs font-bold text-[#6B21A8]">
+                      <td
+                        className={`font-mono-tabular px-3 py-2.5 text-xs font-bold ${
+                          isAbsent ? 'text-[#9F1239]/60' : 'text-[#6B21A8]'
+                        }`}
+                      >
                         {stu.studentNo}
                       </td>
 
@@ -513,10 +524,19 @@ export function StudentPerformanceView({
                         <button
                           type="button"
                           onClick={() => setHistoryStudent(stu)}
-                          className="group flex items-center gap-1.5 text-left font-semibold text-[#1C1B18] hover:text-[#6B21A8]"
+                          className={`group flex items-center gap-1.5 text-left font-semibold ${
+                            isAbsent
+                              ? 'text-[#8A857B] hover:text-[#6B21A8]'
+                              : 'text-[#1C1B18] hover:text-[#6B21A8]'
+                          }`}
                           title="Öğrencinin geçmiş performansını gör"
                         >
                           <span>{stu.fullName}</span>
+                          {isAbsent && (
+                            <span className="text-xs font-medium text-[#BE123C]">
+                              · Gelmedi
+                            </span>
+                          )}
                           <History className="h-3.5 w-3.5 text-[#8A857B] opacity-0 transition-opacity group-hover:opacity-100" />
                         </button>
                       </td>
@@ -534,11 +554,19 @@ export function StudentPerformanceView({
                             <button
                               key={opt.id}
                               type="button"
-                              onClick={() =>
-                                onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
+                              onClick={() => {
+                                if (opt.id === 'yok') {
+                                  setNoteDrafts((prev) => {
+                                    if (!(perfId in prev)) return prev;
+                                    const next = { ...prev };
+                                    delete next[perfId];
+                                    return next;
+                                  });
+                                }
+                                void onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
                                   attendance: opt.id,
-                                })
-                              }
+                                });
+                              }}
                               className={`rounded-md px-2 py-1 text-xs font-bold transition-colors ${
                                 isLogged && attendance === opt.id
                                   ? opt.activeCls
@@ -555,19 +583,29 @@ export function StudentPerformanceView({
                       <td className="px-3 py-2.5">
                         <div className="flex items-center gap-1">
                           {BEHAVIOR_EMOJI_LEVELS.map((lvl) => {
-                            const selected = isLogged && score === lvl.score;
+                            const selected = !isAbsent && isLogged && score === lvl.score;
                             return (
                               <button
                                 key={lvl.score}
                                 type="button"
-                                onClick={() =>
-                                  onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
+                                disabled={isAbsent}
+                                onClick={() => {
+                                  if (isAbsent) return;
+                                  void onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
                                     score: lvl.score,
-                                  })
+                                  });
+                                }}
+                                title={
+                                  isAbsent
+                                    ? 'Öğrenci gelmediği için pasif'
+                                    : `${lvl.score}/5 · ${lvl.label}`
                                 }
-                                title={`${lvl.score}/5 · ${lvl.label}`}
                                 aria-label={`${stu.fullName}: ${lvl.label}`}
-                                className="flex h-8 w-8 items-center justify-center rounded-lg border text-lg leading-none transition-transform hover:scale-110"
+                                className={`flex h-8 w-8 items-center justify-center rounded-lg border text-lg leading-none transition-transform ${
+                                  isAbsent
+                                    ? 'cursor-not-allowed'
+                                    : 'hover:scale-110'
+                                }`}
                                 style={
                                   selected
                                     ? {
@@ -578,7 +616,7 @@ export function StudentPerformanceView({
                                     : {
                                         backgroundColor: '#FAF8F3',
                                         borderColor: 'transparent',
-                                        opacity: isLogged ? 0.55 : 0.85,
+                                        opacity: isAbsent ? 0.28 : isLogged ? 0.55 : 0.85,
                                       }
                                 }
                               >
@@ -591,17 +629,29 @@ export function StudentPerformanceView({
                           <span
                             className="ml-1.5 text-xs font-bold whitespace-nowrap"
                             style={{
-                              color: activeEmojiLevel ? activeEmojiLevel.text : '#8A857B',
+                              color: isAbsent
+                                ? '#9F1239'
+                                : activeEmojiLevel
+                                  ? activeEmojiLevel.text
+                                  : '#8A857B',
                             }}
                           >
-                            {activeEmojiLevel ? activeEmojiLevel.shortLabel : 'Seçin'}
+                            {isAbsent
+                              ? 'Pasif'
+                              : activeEmojiLevel
+                                ? activeEmojiLevel.shortLabel
+                                : 'Seçin'}
                           </span>
                         </div>
                       </td>
 
                       {/* Homework */}
                       <td className="px-3 py-2.5">
-                        <div className="inline-flex rounded-lg border border-[#E5E0D5] bg-[#FAF8F3] p-0.5">
+                        <div
+                          className={`inline-flex rounded-lg border border-[#E5E0D5] bg-[#FAF8F3] p-0.5 ${
+                            isAbsent ? 'opacity-45' : ''
+                          }`}
+                        >
                           {(
                             [
                               { id: 'tam', label: 'Tam', activeCls: 'bg-[#2563EB] text-white' },
@@ -612,15 +662,19 @@ export function StudentPerformanceView({
                             <button
                               key={opt.id}
                               type="button"
-                              onClick={() =>
-                                onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
+                              disabled={isAbsent}
+                              onClick={() => {
+                                if (isAbsent) return;
+                                void onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
                                   homework: opt.id,
-                                })
-                              }
+                                });
+                              }}
                               className={`rounded-md px-2 py-1 text-xs font-bold transition-colors ${
-                                isLogged && homework === opt.id
-                                  ? opt.activeCls
-                                  : 'text-[#524E46] hover:text-[#1C1B18]'
+                                isAbsent
+                                  ? 'cursor-not-allowed text-[#8A857B]'
+                                  : isLogged && homework === opt.id
+                                    ? opt.activeCls
+                                    : 'text-[#524E46] hover:text-[#1C1B18]'
                               }`}
                             >
                               {opt.label}
@@ -632,17 +686,20 @@ export function StudentPerformanceView({
                       {/* Maarif Behavior Tag */}
                       <td className="px-3 py-2.5">
                         <select
-                          value={behaviorTag}
-                          onChange={(e) =>
-                            onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
+                          disabled={isAbsent}
+                          value={isAbsent ? '' : behaviorTag}
+                          onChange={(e) => {
+                            if (isAbsent) return;
+                            void onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
                               behaviorTag: e.target.value,
-                            })
-                          }
+                            });
+                          }}
                           aria-label={`${stu.fullName} davranış rozeti`}
-                          className="w-full rounded-lg border border-[#E5E0D5] bg-[#FAF8F3] px-2 py-1.5 text-xs font-medium text-[#1C1B18] focus:border-[#9333EA] focus:bg-white focus:outline-none"
+                          className="w-full rounded-lg border border-[#E5E0D5] bg-[#FAF8F3] px-2 py-1.5 text-xs font-medium text-[#1C1B18] focus:border-[#9333EA] focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-45"
                         >
-                          <option value="">Rozet Seç...</option>
-                          {behaviorTag &&
+                          <option value="">{isAbsent ? 'Gelmedi (Pasif)' : 'Rozet Seç...'}</option>
+                          {!isAbsent &&
+                            behaviorTag &&
                             !MAARIF_BEHAVIOR_TAGS.includes(behaviorTag) && (
                               <option value={behaviorTag}>{behaviorTag}</option>
                             )}
@@ -658,15 +715,18 @@ export function StudentPerformanceView({
                       <td className="px-3 py-2.5">
                         <input
                           type="text"
+                          disabled={isAbsent}
                           maxLength={500}
-                          value={currentNote}
-                          onChange={(e) =>
+                          value={isAbsent ? '' : currentNote}
+                          onChange={(e) => {
+                            if (isAbsent) return;
                             setNoteDrafts((prev) => ({
                               ...prev,
                               [perfId]: e.target.value,
-                            }))
-                          }
+                            }));
+                          }}
                           onBlur={() => {
+                            if (isAbsent) return;
                             if (currentNote !== (perf?.note ?? '')) {
                               void onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
                                 note: currentNote,
@@ -678,8 +738,10 @@ export function StudentPerformanceView({
                               (e.currentTarget as HTMLInputElement).blur();
                             }
                           }}
-                          placeholder="Kısa gözlem notu..."
-                          className="w-full rounded-lg border border-[#E5E0D5] bg-[#FAF8F3] px-2.5 py-1.5 text-xs text-[#1C1B18] placeholder-[#8A857B] focus:border-[#9333EA] focus:bg-white focus:outline-none"
+                          placeholder={
+                            isAbsent ? 'Gelmediği için işlem kapalı' : 'Kısa gözlem notu...'
+                          }
+                          className="w-full rounded-lg border border-[#E5E0D5] bg-[#FAF8F3] px-2.5 py-1.5 text-xs text-[#1C1B18] placeholder-[#8A857B] focus:border-[#9333EA] focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-45"
                         />
                       </td>
                     </tr>
@@ -1063,6 +1125,7 @@ export function StudentPerformanceView({
             ) : (
               <div className="divide-y divide-[#F0ECE3]">
                 {studentHistoryRecords.map((rec) => {
+                  const isRecAbsent = rec.attendance === 'yok';
                   const lvl = getEmojiLevel(rec.score);
                   return (
                     <div key={rec.id} className="py-3 text-sm">
@@ -1070,20 +1133,28 @@ export function StudentPerformanceView({
                         <span className="font-mono-tabular font-bold text-[#1C1B18]">
                           {rec.date} · {rec.subject}
                         </span>
-                        <span
-                          className="font-mono-tabular font-bold"
-                          style={{ color: lvl.text }}
-                        >
-                          {lvl.emoji} {lvl.label} ({rec.score}/5) · Yoklama:{' '}
-                          {rec.attendance.toUpperCase()} · Ödev: {rec.homework.toUpperCase()}
-                        </span>
+                        {isRecAbsent ? (
+                          <span className="font-mono-tabular font-bold text-[#9F1239]">
+                            Yoklama: GELMEDİ · İşlem eklenmedi (Pasif)
+                          </span>
+                        ) : (
+                          <span
+                            className="font-mono-tabular font-bold"
+                            style={{ color: lvl.text }}
+                          >
+                            {lvl.emoji} {lvl.label} ({rec.score}/5) · Yoklama:{' '}
+                            {rec.attendance.toUpperCase()} · Ödev: {rec.homework.toUpperCase()}
+                          </span>
+                        )}
                       </div>
-                      {rec.behaviorTag && (
+                      {!isRecAbsent && rec.behaviorTag && (
                         <p className="mt-1 text-xs font-semibold text-[#6B21A8]">
                           Rozet: {rec.behaviorTag}
                         </p>
                       )}
-                      {rec.note && <p className="mt-1 text-xs text-[#423F39]">{rec.note}</p>}
+                      {!isRecAbsent && rec.note && (
+                        <p className="mt-1 text-xs text-[#423F39]">{rec.note}</p>
+                      )}
                     </div>
                   );
                 })}

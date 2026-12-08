@@ -1010,17 +1010,32 @@ export function useAgendaStore() {
     ): Promise<void> => {
       const perfId = makePerformanceId(date, subject, studentId);
       const current = performances[perfId];
+
+      // Block edits to score, homework, behaviorTag, or note while student is marked absent ('yok')
+      const isCurrentlyAbsent = current?.attendance === 'yok';
+      const switchingToPresent = patch.attendance === 'geldi' || patch.attendance === 'gec';
+      if (isCurrentlyAbsent && !switchingToPresent) {
+        return;
+      }
+
+      const nextAttendance = patch.attendance ?? current?.attendance ?? 'geldi';
+      const isBecomingAbsent = nextAttendance === 'yok';
+
       const merged: StudentPerformance = {
         id: perfId,
         ownerId: user?.uid ?? 'local',
         studentId,
         date,
         subject: truncate(subject, 60),
-        attendance: patch.attendance ?? current?.attendance ?? 'geldi',
+        attendance: nextAttendance,
         score: Math.max(1, Math.min(5, Number(patch.score ?? current?.score ?? 5))),
         homework: patch.homework ?? current?.homework ?? 'tam',
-        behaviorTag: truncate(patch.behaviorTag ?? current?.behaviorTag ?? '', 80),
-        note: truncate(patch.note ?? current?.note ?? '', 500),
+        behaviorTag: isBecomingAbsent
+          ? ''
+          : truncate(patch.behaviorTag ?? current?.behaviorTag ?? '', 80),
+        note: isBecomingAbsent
+          ? ''
+          : truncate(patch.note ?? current?.note ?? '', 500),
       };
 
       if (!user) {
