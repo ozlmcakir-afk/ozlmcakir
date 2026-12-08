@@ -1,5 +1,5 @@
 import { User } from 'firebase/auth';
-import { BookOpen, CalendarDays, ClipboardCheck, Gamepad2, LogIn, LogOut } from 'lucide-react';
+import { BookOpen, CalendarDays, ClipboardCheck, Gamepad2, LogIn, LogOut, Wrench } from 'lucide-react';
 import { ActiveTab } from '../types/agenda';
 
 interface TopBarProps {
@@ -39,6 +39,12 @@ const NAV_ITEMS: {
     label: 'Öğrenci Performansı',
     icon: ClipboardCheck,
     activeCls: 'bg-[#9333EA] text-white shadow-sm',
+  },
+  {
+    id: 'tools',
+    label: 'Sınıf Araçları',
+    icon: Wrench,
+    activeCls: 'bg-[#0D9488] text-white shadow-sm',
   },
 ];
 

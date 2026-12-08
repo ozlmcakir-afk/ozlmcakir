@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertCircle, X } from 'lucide-react';
 import { AgendaDateBar } from './components/AgendaDateBar';
+import { ClassroomToolsView } from './components/ClassroomToolsView';
 import { DailyPlannerView } from './components/DailyPlannerView';
 import { GamesLibraryView } from './components/GamesLibraryView';
 import { InteractiveSmartboardGames } from './components/InteractiveSmartboardGames';
@@ -160,6 +161,15 @@ export default function App() {
             onDeleteStudent={store.deleteStudent}
           />
         )}
+
+        <div className={activeTab === 'tools' ? 'block' : 'hidden'}>
+          <ClassroomToolsView
+            selectedDate={selectedDate}
+            selectedSubject={perfSubject}
+            students={store.students}
+            performances={store.performances}
+          />
+        </div>
       </main>
 
       <InteractiveSmartboardGames

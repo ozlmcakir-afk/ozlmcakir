@@ -117,4 +117,4 @@ export type BuiltInGameId =
   | 'turkish-synonyms'
   | 'life-safety';
 
-export type ActiveTab = 'daily' | 'weekly' | 'games' | 'performance';
+export type ActiveTab = 'daily' | 'weekly' | 'games' | 'performance' | 'tools';
