@@ -5,6 +5,7 @@ import {
   deleteDoc,
   deleteField,
   doc,
+  limit,
   onSnapshot,
   query,
   serverTimestamp,
@@ -17,7 +18,7 @@ import {
   STARTER_GAMES,
   STARTER_STUDENTS,
 } from '../data/curriculum2026';
-import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { auth, db, handleFirestoreError, OperationType, redirectResultPromise } from '../lib/firebase';
 import {
   AttendanceStatus,
   DailyPlanData,
@@ -303,8 +304,9 @@ export function useAgendaStore() {
     safeWriteLS(LS_KEYS.performances, localPerformances);
   }, [localPerformances]);
 
-  // Listen to auth
+  // Listen to auth & resolve any redirect login flow
   useEffect(() => {
+    void redirectResultPromise;
     const unsub = onAuthStateChanged(auth, (u) => {
       setUser(u);
       setAuthReady(true);
@@ -432,10 +434,10 @@ export function useAgendaStore() {
     let latestStudents: Student[] = [];
     let latestGames: TopicGame[] = [];
 
-    const qPlans = query(collection(db, 'dailyPlans'), where('ownerId', '==', uid));
-    const qGames = query(collection(db, 'topicGames'), where('ownerId', '==', uid));
-    const qStudents = query(collection(db, 'students'), where('ownerId', '==', uid));
-    const qPerfs = query(collection(db, 'performances'), where('ownerId', '==', uid));
+    const qPlans = query(collection(db, 'dailyPlans'), where('ownerId', '==', uid), limit(500));
+    const qGames = query(collection(db, 'topicGames'), where('ownerId', '==', uid), limit(500));
+    const qStudents = query(collection(db, 'students'), where('ownerId', '==', uid), limit(500));
+    const qPerfs = query(collection(db, 'performances'), where('ownerId', '==', uid), limit(10000));
 
     const unsubPlans = onSnapshot(
       qPlans,

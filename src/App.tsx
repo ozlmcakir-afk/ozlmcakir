@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertCircle, X } from 'lucide-react';
 import { AgendaDateBar } from './components/AgendaDateBar';
+import { ArchiveRecordsView } from './components/ArchiveRecordsView';
 import { ClassroomToolsView } from './components/ClassroomToolsView';
 import { DailyPlannerView } from './components/DailyPlannerView';
 import { GamesLibraryView } from './components/GamesLibraryView';
@@ -10,7 +11,7 @@ import { TopBar } from './components/TopBar';
 import { WeeklyTimetableView } from './components/WeeklyTimetableView';
 import { formatLocalDateISO } from './data/curriculum2026';
 import { useAgendaStore } from './hooks/useAgendaStore';
-import { signInWithGoogle, signOutTeacher } from './lib/firebase';
+import { formatAuthErrorMessage, signInWithGoogle, signOutTeacher } from './lib/firebase';
 import { ActiveTab, BuiltInGameId, SubjectName, TopicGame } from './types/agenda';
 
 export default function App() {
@@ -39,10 +40,8 @@ export default function App() {
     setAuthMessage(null);
     try {
       await signInWithGoogle();
-    } catch {
-      setAuthMessage(
-        'Google ile giriş penceresi tamamlanamadı. Çevrimdışı/yerel tarayıcı belleği ile çalışmaya devam edebilirsiniz.'
-      );
+    } catch (err) {
+      setAuthMessage(formatAuthErrorMessage(err));
     }
   };
 
@@ -56,7 +55,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#1C1B18]">
+    <div className="min-h-screen overflow-x-hidden bg-[#FAF9F6] text-[#1C1B18]">
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -67,7 +66,7 @@ export default function App() {
 
       <AgendaDateBar selectedDate={selectedDate} onChangeDate={setSelectedDate} />
 
-      <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-[1400px] px-4 pt-5 pb-24 sm:px-6 sm:py-6 md:pb-8">
         {(store.syncError || authMessage) && (
           <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-sm text-[#9A3412]">
             <div className="flex items-center gap-2">
@@ -170,6 +169,19 @@ export default function App() {
             performances={store.performances}
           />
         </div>
+
+        {activeTab === 'archive' && (
+          <ArchiveRecordsView
+            initialDate={selectedDate}
+            dailyPlans={store.dailyPlans}
+            students={store.students}
+            performances={store.performances}
+            onOpenInDailyPlanner={(dateStr) => {
+              setSelectedDate(dateStr);
+              setActiveTab('daily');
+            }}
+          />
+        )}
       </main>
 
       <InteractiveSmartboardGames

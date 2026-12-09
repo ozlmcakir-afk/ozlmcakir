@@ -246,7 +246,7 @@ export function DailyPlannerView({
                   >
                     {/* Colorful Subject Header Strip */}
                     <div
-                      className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5"
+                      className="flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5 sm:py-3.5"
                       style={{
                         backgroundColor: tone.headerBg,
                         borderColor: tone.border,
@@ -286,37 +286,37 @@ export function DailyPlannerView({
                         </h3>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
                         <button
                           type="button"
                           onClick={() => onJumpToPerformance(slot.subject)}
-                          className="flex items-center gap-1 rounded-lg border border-white/80 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-[#1C1B18] transition-colors hover:bg-white"
+                          className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-white/80 bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#1C1B18] transition-colors hover:bg-white"
                           title="Bu ders için öğrenci performansı gir"
                         >
-                          <ClipboardCheck className="h-3.5 w-3.5" style={{ color: tone.accent }} />
+                          <ClipboardCheck className="h-3.5 w-3.5 shrink-0" style={{ color: tone.accent }} />
                           <span>Performans</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleToggleSlotComplete(slot.id)}
-                          className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${
+                          className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${
                             isCompleted
                               ? 'border-[#16A34A] bg-[#16A34A] text-white'
                               : 'border-white/80 bg-white/90 text-[#1C1B18] hover:bg-white'
                           }`}
                         >
                           {isCompleted ? (
-                            <CheckSquare className="h-3.5 w-3.5" />
+                            <CheckSquare className="h-3.5 w-3.5 shrink-0" />
                           ) : (
-                            <Square className="h-3.5 w-3.5" />
+                            <Square className="h-3.5 w-3.5 shrink-0" />
                           )}
                           <span>{isCompleted ? 'İşlendi' : 'İşaretle'}</span>
                         </button>
                       </div>
                     </div>
 
-                    <div className="p-5">
+                    <div className="p-4 sm:p-5">
                       {/* Annual Plan Context */}
                       {curr && (
                         <div
@@ -487,11 +487,11 @@ export function DailyPlannerView({
                 value={newTaskText}
                 onChange={(e) => setNewTaskText(e.target.value)}
                 placeholder="Örn: Zümre tutanağı imzalanacak..."
-                className="min-w-0 flex-1 rounded-lg border border-[#E5E0D5] bg-[#FAF8F3] px-3 py-2 text-sm text-[#1C1B18] placeholder-[#8A857B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
+                className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-[#E5E0D5] bg-[#FAF8F3] px-3 py-2 text-sm text-[#1C1B18] placeholder-[#8A857B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-lg bg-[#4F46E5] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4338CA]"
+                className="min-h-[42px] shrink-0 rounded-lg bg-[#4F46E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4338CA]"
               >
                 Ekle
               </button>

@@ -49,6 +49,7 @@ export function WeeklyTimetableView({
 }: WeeklyTimetableViewProps) {
   const initialWeek = findAcademicWeekForDate(selectedDate)?.weekNumber ?? 9;
   const [selectedWeekNo, setSelectedWeekNo] = useState<number>(initialWeek);
+  const [mobileDayIdx, setMobileDayIdx] = useState<number>(0);
   const [showOriginalImage, setShowOriginalImage] = useState(false);
   const [imgError, setImgError] = useState(false);
 
@@ -91,7 +92,64 @@ export function WeeklyTimetableView({
           </button>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Day-by-Day Vertical Schedule (< md) */}
+        <div className="md:hidden">
+          <div className="grid grid-cols-5 gap-1 rounded-xl border border-[#E5E0D5] bg-[#FAF8F3] p-1">
+            {WEEKDAY_ORDER.map((wd, idx) => {
+              const hdr = WEEKDAY_HEADER_COLORS[idx % WEEKDAY_HEADER_COLORS.length];
+              const isSelected = mobileDayIdx === idx;
+              return (
+                <button
+                  key={wd.key}
+                  type="button"
+                  onClick={() => setMobileDayIdx(idx)}
+                  className="min-h-[42px] rounded-lg px-1 py-2 text-xs font-bold transition-colors"
+                  style={
+                    isSelected
+                      ? { backgroundColor: hdr.bg, color: hdr.text }
+                      : { color: '#524E46' }
+                  }
+                >
+                  {wd.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 space-y-2.5">
+            {WEEKLY_TIMETABLE[WEEKDAY_ORDER[mobileDayIdx].key].map((slot) => {
+              const tone = SUBJECT_TONES[slot.subject];
+              return (
+                <button
+                  key={slot.id}
+                  type="button"
+                  onClick={() => handleSelectWeekday(mobileDayIdx)}
+                  className="flex min-h-[56px] w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-left"
+                  style={{
+                    backgroundColor: tone.softBg,
+                    borderColor: tone.border,
+                  }}
+                >
+                  <div className="min-w-0">
+                    <p className="font-mono-tabular text-xs font-bold" style={{ color: tone.text }}>
+                      {slot.slotIndex}. Ders · {slot.label}
+                    </p>
+                    <p className="mt-0.5 text-sm font-bold text-[#1C1B18]">{slot.subject}</p>
+                    {slot.note && (
+                      <p className="text-xs font-semibold text-[#92400E]">{slot.note}</p>
+                    )}
+                  </div>
+                  <span className="shrink-0 text-xs font-bold" style={{ color: tone.text }}>
+                    Plana Git →
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Desktop & Tablet Weekly Matrix (>= md) */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[#E5E0D5]">
@@ -191,12 +249,12 @@ export function WeeklyTimetableView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <select
               value={selectedWeekNo}
               onChange={(e) => setSelectedWeekNo(Number(e.target.value))}
               aria-label="Hafta seç"
-              className="rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] px-3 py-2 text-sm font-semibold text-[#1C1B18] focus:border-[#2563EB] focus:outline-none"
+              className="min-h-[44px] w-full rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] px-3 py-2 text-sm font-semibold text-[#1C1B18] focus:border-[#2563EB] focus:outline-none sm:w-auto"
             >
               {ACADEMIC_WEEKS.map((w) => (
                 <option key={w.weekNumber} value={w.weekNumber}>
@@ -208,9 +266,9 @@ export function WeeklyTimetableView({
             <button
               type="button"
               onClick={() => onJumpToDate(selectedWeek.startDate)}
-              className="flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#1D4ED8]"
+              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-bold text-white hover:bg-[#1D4ED8] sm:w-auto"
             >
-              <CalendarDays className="h-3.5 w-3.5" />
+              <CalendarDays className="h-4 w-4" />
               <span>Bu Haftanın Planına Git</span>
             </button>
           </div>

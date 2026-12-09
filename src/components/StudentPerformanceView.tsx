@@ -301,14 +301,14 @@ export function StudentPerformanceView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
             <button
               type="button"
               onClick={() => onMarkAllPresent(selectedDate, selectedSubject)}
-              className="flex items-center gap-1.5 rounded-lg bg-[#16A34A] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#15803D]"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#16A34A] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#15803D] sm:px-3.5"
             >
-              <CheckCircle2 className="h-4 w-4" />
-              <span>Tümünü Geldi İşaretle</span>
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span className="truncate">Tümünü Geldi İşaretle</span>
             </button>
 
             <button
@@ -317,10 +317,10 @@ export function StudentPerformanceView({
                 setQuickAddOpen((v) => !v);
                 window.setTimeout(() => quickNameRef.current?.focus(), 50);
               }}
-              className="flex items-center gap-1.5 rounded-lg border border-[#FDBA74] bg-[#FFEDD5] px-3.5 py-2 text-xs font-bold text-[#9A3412] transition-colors hover:bg-[#FED7AA]"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#FDBA74] bg-[#FFEDD5] px-3 py-2 text-xs font-bold text-[#9A3412] transition-colors hover:bg-[#FED7AA] sm:px-3.5"
             >
-              <UserPlus className="h-4 w-4" />
-              <span>Hızlı Öğrenci Ekle</span>
+              <UserPlus className="h-4 w-4 shrink-0" />
+              <span className="truncate">Hızlı Öğrenci Ekle</span>
             </button>
 
             <button
@@ -329,51 +329,51 @@ export function StudentPerformanceView({
                 setRosterModalOpen(true);
                 setRosterTab('import');
               }}
-              className="flex items-center gap-1.5 rounded-lg border border-[#C4B5FD] bg-[#F3E8FF] px-3.5 py-2 text-xs font-bold text-[#6B21A8] transition-colors hover:bg-[#E9D5FF]"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#C4B5FD] bg-[#F3E8FF] px-3 py-2 text-xs font-bold text-[#6B21A8] transition-colors hover:bg-[#E9D5FF] sm:px-3.5"
             >
-              <Users className="h-4 w-4" />
-              <span>Toplu Liste / Yönet ({students.length})</span>
+              <Users className="h-4 w-4 shrink-0" />
+              <span className="truncate">Liste Yönet ({students.length})</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportCsv}
-              className="flex items-center gap-1.5 rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] px-3.5 py-2 text-xs font-bold text-[#1C1B18] transition-colors hover:bg-[#F3F0E8]"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] px-3 py-2 text-xs font-bold text-[#1C1B18] transition-colors hover:bg-[#F3F0E8] sm:px-3.5"
             >
-              <Download className="h-4 w-4 text-[#524E46]" />
-              <span>CSV İndir</span>
+              <Download className="h-4 w-4 shrink-0 text-[#524E46]" />
+              <span className="truncate">CSV İndir</span>
             </button>
           </div>
         </div>
 
         {/* 4 Colorful Summary Tiles */}
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3">
-            <p className="text-xs font-bold text-[#166534]">Bugünkü Katılım</p>
-            <p className="font-mono-tabular mt-1 text-xl font-bold text-[#14532D]">
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+          <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-3 sm:px-4">
+            <p className="text-[11px] font-bold text-[#166534] sm:text-xs">Bugünkü Katılım</p>
+            <p className="font-mono-tabular mt-1 text-lg font-bold text-[#14532D] sm:text-xl">
               {summary.presentCount} / {summary.totalStudents}
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3">
-            <p className="text-xs font-bold text-[#92400E]">Sınıf Davranış Ortalaması</p>
-            <p className="font-mono-tabular mt-1 flex items-center gap-2 text-xl font-bold text-[#78350F]">
+          <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-3 sm:px-4">
+            <p className="text-[11px] font-bold text-[#92400E] sm:text-xs">Davranış Ortalaması</p>
+            <p className="font-mono-tabular mt-1 flex items-center gap-1.5 text-lg font-bold text-[#78350F] sm:gap-2 sm:text-xl">
               <span>{summary.avgEmoji ? summary.avgEmoji.emoji : '🙂'}</span>
               <span>{summary.avgScore} / 5</span>
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3">
-            <p className="text-xs font-bold text-[#1E40AF]">Ödevi Tam Yapan</p>
-            <p className="font-mono-tabular mt-1 text-xl font-bold text-[#1E3A8A]">
+          <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-3 sm:px-4">
+            <p className="text-[11px] font-bold text-[#1E40AF] sm:text-xs">Ödevi Tam Yapan</p>
+            <p className="font-mono-tabular mt-1 text-lg font-bold text-[#1E3A8A] sm:text-xl">
               {summary.fullHomeworkCount} /{' '}
               {summary.loggedCount > 0 ? summary.presentCount : summary.totalStudents}
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E9D5FF] bg-[#FAF5FF] px-4 py-3">
-            <p className="text-xs font-bold text-[#6B21A8]">Bugün Emoji Dağılımı</p>
-            <div className="font-mono-tabular mt-1.5 flex items-center gap-2.5 text-sm font-bold text-[#4C1D95]">
+          <div className="rounded-xl border border-[#E9D5FF] bg-[#FAF5FF] px-3.5 py-3 sm:px-4">
+            <p className="text-[11px] font-bold text-[#6B21A8] sm:text-xs">Emoji Dağılımı</p>
+            <div className="font-mono-tabular mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-[#4C1D95] sm:text-sm">
               {[...BEHAVIOR_EMOJI_LEVELS].reverse().map((lvl) => (
                 <span key={lvl.score} title={lvl.label}>
                   {lvl.emoji} {summary.emojiCounts[lvl.score] ?? 0}
@@ -407,7 +407,7 @@ export function StudentPerformanceView({
               value={quickName}
               onChange={(e) => setQuickName(e.target.value)}
               placeholder="Öğrenci Adı Soyadı yazıp Enter'a basın..."
-              className="min-w-[220px] flex-1 rounded-lg border border-[#FED7AA] bg-white px-3 py-1.5 text-sm text-[#1C1B18] focus:border-[#EA580C] focus:outline-none"
+              className="min-h-[42px] min-w-0 w-full rounded-lg border border-[#FED7AA] bg-white px-3 py-1.5 text-sm text-[#1C1B18] focus:border-[#EA580C] focus:outline-none sm:w-auto sm:flex-1"
             />
             <button
               type="submit"
@@ -431,7 +431,7 @@ export function StudentPerformanceView({
 
         {/* Subject & Search Filter Row */}
         <div className="mt-4 flex flex-col gap-3 border-t border-[#F0ECE3] pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
             <label htmlFor="perf-subject" className="text-xs font-bold text-[#524E46]">
               Değerlendirme Alanı:
             </label>
@@ -439,7 +439,7 @@ export function StudentPerformanceView({
               id="perf-subject"
               value={selectedSubject}
               onChange={(e) => onChangeSubject(e.target.value)}
-              className="rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] px-3 py-1.5 text-sm font-semibold text-[#1C1B18] focus:border-[#9333EA] focus:outline-none"
+              className="min-h-[42px] w-full rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] px-3 py-1.5 text-sm font-semibold text-[#1C1B18] focus:border-[#9333EA] focus:outline-none sm:w-auto"
             >
               <option value="Genel Günlük">Genel Günlük (Tüm Gün)</option>
               {ALL_SUBJECTS.map((subj) => (
@@ -457,13 +457,13 @@ export function StudentPerformanceView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Öğrenci adı veya no ara..."
-              className="w-full rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] py-1.5 pl-9 pr-3 text-sm text-[#1C1B18] placeholder-[#8A857B] focus:border-[#9333EA] focus:bg-white focus:outline-none"
+              className="min-h-[42px] w-full rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] py-1.5 pl-9 pr-3 text-sm text-[#1C1B18] placeholder-[#8A857B] focus:border-[#9333EA] focus:bg-white focus:outline-none"
             />
           </label>
         </div>
       </section>
 
-      {/* High-Density Performance Ledger Table */}
+      {/* Performance Ledger: Touch Cards (< lg) & Desktop Table (>= lg) */}
       <section className="overflow-hidden rounded-2xl border border-[#E5E0D5] bg-white">
         {filteredStudents.length === 0 ? (
           <div className="p-10 text-center">
@@ -473,12 +473,237 @@ export function StudentPerformanceView({
                 : 'Aramanıza uygun öğrenci bulunamadı.'}
             </p>
             <p className="mt-1 text-xs text-[#524E46]">
-              &ldquo;Hızlı Öğrenci Ekle&rdquo; veya &ldquo;Toplu Liste / Yönet&rdquo; düğmesinden Excel/e-Okul listenizi kolayca yapıştırabilirsiniz.
+              &ldquo;Hızlı Öğrenci Ekle&rdquo; veya &ldquo;Liste Yönet&rdquo; düğmesinden Excel/e-Okul listenizi kolayca yapıştırabilirsiniz.
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1040px] border-collapse text-left text-sm">
+          <>
+            {/* Mobile & Tablet Touch-First Student Cards (< lg) */}
+            <div className="divide-y divide-[#F0ECE3] lg:hidden">
+              {filteredStudents.map((stu) => {
+                const perfId = makePerformanceId(selectedDate, selectedSubject, stu.id);
+                const perf = performances[perfId];
+                const attendance: AttendanceStatus = perf?.attendance ?? 'geldi';
+                const isLogged = Boolean(perf);
+                const isAbsent = isLogged && attendance === 'yok';
+                const score = perf?.score ?? 5;
+                const homework: HomeworkStatus = perf?.homework ?? 'tam';
+                const behaviorTag = perf?.behaviorTag ?? '';
+                const currentNote = noteDrafts[perfId] ?? perf?.note ?? '';
+                const activeEmojiLevel = isLogged && !isAbsent ? getEmojiLevel(score) : null;
+
+                return (
+                  <div
+                    key={stu.id}
+                    className={`space-y-3 p-4 ${isAbsent ? 'bg-[#FFF1F2]/55' : 'bg-white'}`}
+                  >
+                    {/* Card Header: Student Name + Attendance Segmented Toggle */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setHistoryStudent(stu)}
+                        className="flex min-h-[40px] items-center gap-2 text-left"
+                      >
+                        <span
+                          className={`font-mono-tabular text-xs font-bold ${
+                            isAbsent ? 'text-[#9F1239]/60' : 'text-[#6B21A8]'
+                          }`}
+                        >
+                          {stu.studentNo}
+                        </span>
+                        <span
+                          className={`text-base font-bold ${
+                            isAbsent ? 'text-[#8A857B]' : 'text-[#1C1B18]'
+                          }`}
+                        >
+                          {stu.fullName}
+                        </span>
+                        {isAbsent && (
+                          <span className="text-xs font-semibold text-[#BE123C]">· Gelmedi</span>
+                        )}
+                        <History className="h-3.5 w-3.5 text-[#8A857B]" />
+                      </button>
+
+                      <div className="grid w-full grid-cols-3 rounded-xl border border-[#E5E0D5] bg-[#FAF8F3] p-1 sm:w-auto">
+                        {(
+                          [
+                            { id: 'geldi', label: 'Geldi', activeCls: 'bg-[#16A34A] text-white' },
+                            { id: 'gec', label: 'Geç', activeCls: 'bg-[#D97706] text-white' },
+                            { id: 'yok', label: 'Yok', activeCls: 'bg-[#E11D48] text-white' },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              if (opt.id === 'yok') {
+                                setNoteDrafts((prev) => {
+                                  if (!(perfId in prev)) return prev;
+                                  const next = { ...prev };
+                                  delete next[perfId];
+                                  return next;
+                                });
+                              }
+                              void onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
+                                attendance: opt.id,
+                              });
+                            }}
+                            className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                              isLogged && attendance === opt.id
+                                ? opt.activeCls
+                                : 'text-[#524E46]'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {isAbsent ? (
+                      <p className="rounded-lg border border-[#FECDD3] bg-white/80 px-3 py-2 text-xs font-medium text-[#9F1239]">
+                        Öğrenci gelmediği için davranış, ödev ve not alanları pasif. Tekrar Geldi işaretleyerek açabilirsiniz.
+                      </p>
+                    ) : (
+                      <>
+                        {/* Emoji Rating Row */}
+                        <div>
+                          <div className="mb-1 flex items-center justify-between text-xs">
+                            <span className="font-semibold text-[#524E46]">
+                              Davranış & Katılım
+                            </span>
+                            <span
+                              className="font-bold"
+                              style={{
+                                color: activeEmojiLevel ? activeEmojiLevel.text : '#8A857B',
+                              }}
+                            >
+                              {activeEmojiLevel ? activeEmojiLevel.label : 'Seçin'}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-5 gap-1.5">
+                            {BEHAVIOR_EMOJI_LEVELS.map((lvl) => {
+                              const selected = isLogged && score === lvl.score;
+                              return (
+                                <button
+                                  key={lvl.score}
+                                  type="button"
+                                  onClick={() =>
+                                    void onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
+                                      score: lvl.score,
+                                    })
+                                  }
+                                  aria-label={`${stu.fullName}: ${lvl.label}`}
+                                  className="flex min-h-[44px] items-center justify-center rounded-xl border text-xl leading-none"
+                                  style={
+                                    selected
+                                      ? {
+                                          backgroundColor: lvl.bg,
+                                          borderColor: lvl.border,
+                                        }
+                                      : {
+                                          backgroundColor: '#FAF8F3',
+                                          borderColor: '#E5E0D5',
+                                          opacity: isLogged ? 0.65 : 0.9,
+                                        }
+                                  }
+                                >
+                                  <span role="img" aria-hidden="true">
+                                    {lvl.emoji}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Homework & Behavior Tag */}
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <div className="grid grid-cols-3 rounded-xl border border-[#E5E0D5] bg-[#FAF8F3] p-1">
+                            {(
+                              [
+                                { id: 'tam', label: 'Ödev Tam', activeCls: 'bg-[#2563EB] text-white' },
+                                { id: 'eksik', label: 'Eksik', activeCls: 'bg-[#D97706] text-white' },
+                                { id: 'yok', label: 'Yok', activeCls: 'bg-[#E11D48] text-white' },
+                              ] as const
+                            ).map((opt) => (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() =>
+                                  void onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
+                                    homework: opt.id,
+                                  })
+                                }
+                                className={`min-h-[40px] rounded-lg px-2 py-1 text-xs font-bold transition-colors ${
+                                  isLogged && homework === opt.id
+                                    ? opt.activeCls
+                                    : 'text-[#524E46]'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+
+                          <select
+                            value={behaviorTag}
+                            onChange={(e) =>
+                              void onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
+                                behaviorTag: e.target.value,
+                              })
+                            }
+                            aria-label={`${stu.fullName} davranış rozeti`}
+                            className="min-h-[42px] w-full rounded-xl border border-[#E5E0D5] bg-[#FAF8F3] px-3 py-2 text-xs font-medium text-[#1C1B18] focus:border-[#9333EA] focus:bg-white focus:outline-none"
+                          >
+                            <option value="">Davranış Rozeti Seç...</option>
+                            {behaviorTag && !MAARIF_BEHAVIOR_TAGS.includes(behaviorTag) && (
+                              <option value={behaviorTag}>{behaviorTag}</option>
+                            )}
+                            {MAARIF_BEHAVIOR_TAGS.map((tag) => (
+                              <option key={tag} value={tag}>
+                                {tag}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {/* Note Input */}
+                        <input
+                          type="text"
+                          maxLength={500}
+                          value={currentNote}
+                          onChange={(e) =>
+                            setNoteDrafts((prev) => ({
+                              ...prev,
+                              [perfId]: e.target.value,
+                            }))
+                          }
+                          onBlur={() => {
+                            if (currentNote !== (perf?.note ?? '')) {
+                              void onUpsertPerformance(stu.id, selectedDate, selectedSubject, {
+                                note: currentNote,
+                              });
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              (e.currentTarget as HTMLInputElement).blur();
+                            }
+                          }}
+                          placeholder="Kısa gözlem notu..."
+                          className="min-h-[42px] w-full rounded-xl border border-[#E5E0D5] bg-[#FAF8F3] px-3 py-2 text-xs text-[#1C1B18] placeholder-[#8A857B] focus:border-[#9333EA] focus:bg-white focus:outline-none"
+                        />
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Ledger Table (>= lg) */}
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full min-w-[1040px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#E9D5FF] bg-[#FAF5FF] text-xs font-bold uppercase tracking-wider text-[#6B21A8]">
                   <th className="w-16 px-3 py-3">No</th>
@@ -750,6 +975,7 @@ export function StudentPerformanceView({
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 

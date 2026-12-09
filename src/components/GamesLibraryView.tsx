@@ -229,7 +229,7 @@ export function GamesLibraryView({
           <button
             type="button"
             onClick={() => openNewModal()}
-            className="flex items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#C2410C]"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#C2410C] sm:w-auto"
           >
             <Plus className="h-4 w-4" />
             <span>Yeni Oyun Ekle</span>
@@ -242,7 +242,7 @@ export function GamesLibraryView({
             <button
               type="button"
               onClick={() => setSubjectFilter('all')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                 subjectFilter === 'all'
                   ? 'bg-[#1C1B18] text-white'
                   : 'bg-[#FAF8F3] text-[#524E46] hover:bg-[#F3F0E8]'
@@ -253,7 +253,7 @@ export function GamesLibraryView({
             <button
               type="button"
               onClick={() => setSubjectFilter('favorites')}
-              className={`flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`flex min-h-[38px] items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                 subjectFilter === 'favorites'
                   ? 'bg-[#D97706] text-white'
                   : 'bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A]'
@@ -271,7 +271,7 @@ export function GamesLibraryView({
                   key={subj}
                   type="button"
                   onClick={() => setSubjectFilter(subj)}
-                  className="rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors"
+                  className="min-h-[38px] rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors"
                   style={
                     isSelected
                       ? {
@@ -299,7 +299,7 @@ export function GamesLibraryView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Oyun veya konu ara..."
-              className="w-full rounded-lg border border-[#E5E0D5] bg-[#FAF8F3] py-2 pl-9 pr-3 text-sm text-[#1C1B18] placeholder-[#8A857B] focus:border-[#EA580C] focus:bg-white focus:outline-none"
+              className="min-h-[42px] w-full rounded-lg border border-[#E5E0D5] bg-[#FAF8F3] py-2 pl-9 pr-3 text-sm text-[#1C1B18] placeholder-[#8A857B] focus:border-[#EA580C] focus:bg-white focus:outline-none"
             />
           </label>
         </div>

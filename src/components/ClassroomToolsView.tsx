@@ -515,14 +515,14 @@ export function ClassroomToolsView({
             </div>
 
             {/* Primary Playback Controls: Başlat, Duraklat, Sıfırla */}
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5">
               <button
                 type="button"
                 disabled={isRunning}
                 onClick={handleStartTimer}
-                className="flex min-w-[110px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0D9488] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:opacity-45"
+                className="flex min-h-[48px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0D9488] px-3 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:opacity-45 sm:min-w-[116px] sm:gap-2 sm:px-5"
               >
-                <Play className="h-4 w-4" />
+                <Play className="h-4 w-4 shrink-0" />
                 <span>Başlat</span>
               </button>
 
@@ -530,18 +530,18 @@ export function ClassroomToolsView({
                 type="button"
                 disabled={!isRunning}
                 onClick={handlePauseTimer}
-                className="flex min-w-[110px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#F59E0B] bg-[#FFFBEB] px-5 py-2.5 text-sm font-bold text-[#92400E] transition-colors hover:bg-[#FEF3C7] disabled:cursor-not-allowed disabled:opacity-45"
+                className="flex min-h-[48px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#F59E0B] bg-[#FFFBEB] px-3 py-2.5 text-sm font-bold text-[#92400E] transition-colors hover:bg-[#FEF3C7] disabled:cursor-not-allowed disabled:opacity-45 sm:min-w-[116px] sm:gap-2 sm:px-5"
               >
-                <Pause className="h-4 w-4" />
+                <Pause className="h-4 w-4 shrink-0" />
                 <span>Duraklat</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleResetTimer}
-                className="flex min-w-[110px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#D8D3C6] bg-[#FAF8F3] px-5 py-2.5 text-sm font-bold text-[#1C1B18] transition-colors hover:bg-[#F3F0E8]"
+                className="flex min-h-[48px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8D3C6] bg-[#FAF8F3] px-3 py-2.5 text-sm font-bold text-[#1C1B18] transition-colors hover:bg-[#F3F0E8] sm:min-w-[116px] sm:gap-2 sm:px-5"
               >
-                <RotateCcw className="h-4 w-4 text-[#524E46]" />
+                <RotateCcw className="h-4 w-4 shrink-0 text-[#524E46]" />
                 <span>Sıfırla</span>
               </button>
             </div>
@@ -551,7 +551,7 @@ export function ClassroomToolsView({
           <div className="mt-6 space-y-4 border-t border-[#F0ECE3] pt-5">
             <div>
               <p className="mb-2 text-xs font-bold text-[#524E46]">Hızlı Süre Seçimi</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
                 {PRESET_MINUTES.map((mins) => {
                   const isActivePreset = configuredSeconds === mins * 60;
                   return (
@@ -559,7 +559,7 @@ export function ClassroomToolsView({
                       key={mins}
                       type="button"
                       onClick={() => handlePresetClick(mins)}
-                      className={`font-mono-tabular whitespace-nowrap rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors ${
+                      className={`font-mono-tabular min-h-[44px] whitespace-nowrap rounded-lg border px-2 py-2 text-xs font-bold transition-colors sm:px-3.5 ${
                         isActivePreset
                           ? 'border-[#0D9488] bg-[#0D9488] text-white'
                           : 'border-[#E5E0D5] bg-[#FAF8F3] text-[#1C1B18] hover:border-[#99F6E4] hover:bg-[#F0FDFA]'
@@ -574,7 +574,7 @@ export function ClassroomToolsView({
 
             <form
               onSubmit={handleCustomSubmit}
-              className="flex flex-wrap items-end gap-2.5 pt-1"
+              className="grid grid-cols-2 items-end gap-2.5 pt-1 sm:flex sm:flex-wrap"
             >
               <div>
                 <label
@@ -590,7 +590,7 @@ export function ClassroomToolsView({
                   max={180}
                   value={customMinInput}
                   onChange={(e) => setCustomMinInput(e.target.value)}
-                  className="font-mono-tabular mt-1 w-24 rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] px-3 py-2 text-sm font-bold text-[#1C1B18] focus:border-[#0D9488] focus:bg-white focus:outline-none"
+                  className="font-mono-tabular mt-1 min-h-[44px] w-full rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] px-3 py-2 text-sm font-bold text-[#1C1B18] focus:border-[#0D9488] focus:bg-white focus:outline-none sm:w-24"
                 />
               </div>
 
@@ -608,13 +608,13 @@ export function ClassroomToolsView({
                   max={59}
                   value={customSecInput}
                   onChange={(e) => setCustomSecInput(e.target.value)}
-                  className="font-mono-tabular mt-1 w-24 rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] px-3 py-2 text-sm font-bold text-[#1C1B18] focus:border-[#0D9488] focus:bg-white focus:outline-none"
+                  className="font-mono-tabular mt-1 min-h-[44px] w-full rounded-lg border border-[#D8D3C6] bg-[#FAF8F3] px-3 py-2 text-sm font-bold text-[#1C1B18] focus:border-[#0D9488] focus:bg-white focus:outline-none sm:w-24"
                 />
               </div>
 
               <button
                 type="submit"
-                className="whitespace-nowrap rounded-lg border border-[#0D9488] bg-[#F0FDFA] px-4 py-2 text-sm font-bold text-[#0F766E] transition-colors hover:bg-[#CCFBF1]"
+                className="col-span-2 min-h-[44px] w-full whitespace-nowrap rounded-lg border border-[#0D9488] bg-[#F0FDFA] px-4 py-2 text-sm font-bold text-[#0F766E] transition-colors hover:bg-[#CCFBF1] sm:w-auto"
               >
                 Süreyi Ayarla
               </button>
@@ -752,12 +752,12 @@ export function ClassroomToolsView({
             </div>
 
             {/* Action Buttons: Öğrenci Seç & Listeyi Sıfırla */}
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-center">
               <button
                 type="button"
                 disabled={isSpinning || availablePool.length === 0}
                 onClick={handlePickStudent}
-                className="flex min-w-[160px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#6B21A8] px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#581C87] disabled:cursor-not-allowed disabled:opacity-45"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#6B21A8] px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#581C87] disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto sm:min-w-[170px]"
               >
                 <Shuffle className="h-4 w-4" />
                 <span>
@@ -773,7 +773,7 @@ export function ClassroomToolsView({
                 type="button"
                 disabled={presentStudents.length === 0}
                 onClick={handleResetPool}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#D8D3C6] bg-[#FAF8F3] px-4 py-2.5 text-sm font-bold text-[#1C1B18] transition-colors hover:bg-[#F3F0E8] disabled:cursor-not-allowed disabled:opacity-45"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#D8D3C6] bg-[#FAF8F3] px-4 py-2.5 text-sm font-bold text-[#1C1B18] transition-colors hover:bg-[#F3F0E8] disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
               >
                 <RotateCcw className="h-4 w-4 text-[#524E46]" />
                 <span>Listeyi Sıfırla</span>
